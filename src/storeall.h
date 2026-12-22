@@ -5,14 +5,12 @@
 // pressed, each item of the open tab goes through the game's own "move one item" function, the same
 // one its Store and Take All buttons use. Equipped, favorited and quest items are skipped.
 #pragma once
-#include "common.h"
+#include "find.h"
 #include "patterns.inc"
 
 namespace storeall {
 
 constexpr Logger Log{ "StoreAll" };
-
-template <class T> T& At(void* p, size_t offset) { return *reinterpret_cast<T*>(static_cast<uint8_t*>(p) + offset); }
 
 // ---------------------------------------------------------------- game functions and data
 
@@ -124,70 +122,6 @@ uint32_t __fastcall HookProcessMessage(void* menu, void* message) {
 }
 
 // ---------------------------------------------------------------- finding the code
-
-struct Pattern {
-    std::vector<int> bytes;  // -1 matches anything
-    explicit Pattern(const char* text) {
-        while (*text) {
-            if (*text == ' ') { ++text; continue; }
-            bytes.push_back(*text == '?' ? -1 : static_cast<int>(strtol(text, nullptr, 16)));
-            text += 2;
-        }
-    }
-    bool Matches(const uint8_t* p) const {
-        for (int b : bytes) if (const uint8_t c = *p++; b >= 0 && c != b) return false;
-        return true;
-    }
-};
-
-uint8_t* Rip(uint8_t* disp32, int after = 0) {  // after: bytes of the instruction that follow the address
-    int32_t d;
-    memcpy(&d, disp32, 4);
-    return disp32 + 4 + after + d;
-}
-
-template <class F> void ForEachSection(uint8_t* base, DWORD flags, F f) {
-    auto* nt = reinterpret_cast<IMAGE_NT_HEADERS64*>(base + reinterpret_cast<IMAGE_DOS_HEADER*>(base)->e_lfanew);
-    auto* sec = IMAGE_FIRST_SECTION(nt);
-    for (WORD s = 0; s < nt->FileHeader.NumberOfSections; ++s, ++sec)
-        if ((sec->Characteristics & flags) == flags) f(base + sec->VirtualAddress, sec->Misc.VirtualSize);
-}
-
-uint8_t* FindCode(uint8_t* base, const char* text) {  // null unless there is exactly one match
-    const Pattern pat(text);
-    uint8_t* hit = nullptr;
-    int matches = 0;
-    ForEachSection(base, IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_CNT_CODE, [&](uint8_t* p, size_t size) {
-        for (uint8_t* end = p + size - pat.bytes.size(); size > pat.bytes.size() && p <= end; ++p)
-            if (pat.Matches(p)) { hit = p; ++matches; }
-    });
-    return matches == 1 ? hit : nullptr;
-}
-
-// The function table of a class, from the type information the compiler stores next to it.
-void** FindFunctionTable(uint8_t* base, const char* typeName) {
-    const size_t len = strlen(typeName) + 1;
-    uint8_t* type = nullptr;
-    ForEachSection(base, IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ, [&](uint8_t* p, size_t size) {
-        for (size_t i = 0x10; !type && i + len <= size; i += 8)
-            if (memcmp(p + i, typeName, len) == 0) type = p + i - 0x10;
-    });
-    if (!type) return nullptr;
-    const uint32_t typeRva = static_cast<uint32_t>(type - base);
-    uint8_t* locator = nullptr;
-    ForEachSection(base, IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ, [&](uint8_t* p, size_t size) {
-        for (size_t i = 0; !locator && i + 24 <= size; i += 4)
-            if (At<uint32_t>(p + i, 0) == 1 && At<uint32_t>(p + i, 4) == 0 && At<uint32_t>(p + i, 12) == typeRva &&
-                At<uint32_t>(p + i, 20) == static_cast<uint32_t>(p + i - base)) locator = p + i;
-    });
-    if (!locator) return nullptr;
-    void** table = nullptr;
-    ForEachSection(base, IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ, [&](uint8_t* p, size_t size) {
-        for (size_t i = 0; !table && i + 16 <= size; i += 8)
-            if (At<uint8_t*>(p + i, 0) == locator) table = &At<void*>(p + i, 8);
-    });
-    return table;
-}
 
 // Fills g_game. Returns null, or what could not be recognised.
 const char* FindGame(uint8_t* base) {

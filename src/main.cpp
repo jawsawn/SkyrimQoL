@@ -1,4 +1,4 @@
-// SkyrimQoL - four small improvements for Skyrim Special/Anniversary Edition in one DLL, no SKSE needed.
+// SkyrimQoL - six small improvements for Skyrim Special/Anniversary Edition in one DLL, no SKSE needed.
 // Each feature has its own header and can be switched off in SkyrimQoL.ini.
 //
 // Ships as hid.dll in the game folder, and works the same if renamed to winhttp.dll or dinput8.dll.
@@ -16,8 +16,10 @@
 #include "sprintjump.h"
 #include "containermarker.h"
 #include "storeall.h"
+#include "horsewhistle.h"
+#include "underwatercombat.h"
 
-#define SKYRIMQOL_VERSION "0.1"
+#define SKYRIMQOL_VERSION "0.2"
 
 namespace {
 
@@ -40,6 +42,8 @@ HRESULT WINAPI HookCreate(IDXGIAdapter* adapter, D3D_DRIVER_TYPE type, HMODULE s
         if (Enabled(L"SprintJump", sprintjump::Log)) sprintjump::Start(base);
         if (Enabled(L"ContainerMarker", containermarker::Log)) containermarker::Start(base);
         if (Enabled(L"StoreAll", storeall::Log)) storeall::Start(base);
+        if (Enabled(L"HorseWhistle", horsewhistle::Log)) horsewhistle::Start(base);
+        if (Enabled(L"UnderwaterCombat", underwatercombat::Log)) underwatercombat::Start(base);
     }
     fps::BeforeSwapChain(desc);
     const HRESULT hr = g_origCreate(adapter, type, software, flags, levels, numLevels, sdk, desc, chain, device, level, context);

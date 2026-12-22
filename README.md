@@ -1,6 +1,6 @@
 # SkyrimQoL
 
-Four small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
+Six small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
 
 | Feature | What it does |
 |---|---|
@@ -8,6 +8,8 @@ Four small improvements for Skyrim Special/Anniversary Edition in a single DLL. 
 | **SprintJump** | Lets you jump while sprinting |
 | **ContainerMarker** | Shows `Chest *` for containers that the game's reset never empties |
 | **StoreAll** | Press `G` in one of your item tabs to put everything in it into the open container |
+| **HorseWhistle** | Press `H` outdoors to bring the last horse you rode |
+| **UnderwaterCombat** | Lets you use weapons and magic while swimming |
 
 Made for game version **1.7.104.0** (Steam).
 
@@ -25,10 +27,11 @@ Edit `SkyrimQoL.ini` and restart the game.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll` | `1` | `1` on, `0` off |
+| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat` | `1` | `1` on, `0` off |
 | `[FPS]` `FPSLimit` | `120` | Maximum frame rate, `0` for no limit (not recommended) |
 | `[FPS]` `VSync` | `0` | `1` keeps the game's own VSync setting |
 | `[StoreAll]` `Key` | `G` | One letter or digit |
+| `[HorseWhistle]` `Key` | `H` | One letter or digit |
 
 ## Other mods
 
@@ -42,6 +45,8 @@ Edit `SkyrimQoL.ini` and restart the game.
 - StoreAll leaves equipped items, favorites and quest items with you. It does nothing in the "All" tab, in containers that belong to someone else, when pickpocketing, and with followers. Keyboard only.
 - `*` covers the game's normal reset. A quest or another mod can still empty or remove a container. Containers created during play are never marked.
 - Sprint jumps may reach places the game did not intend.
+- HorseWhistle places the horse behind you. It does not gallop in, and there is no whistle sound. It does nothing indoors, in combat, while swimming or while riding. The game does not remember stolen horses, so those never come.
+- UnderwaterCombat adds no animations. With a weapon, spell or fists out, your character moves in the water as on land. Put them away to swim normally. Only the player can do this; werewolves and vampire lords swim as before.
 
 ## How it works
 
@@ -51,6 +56,8 @@ The game loads `hid.dll` at start, so Windows picks up this one from the game fo
 - **SprintJump** removes the two sprint checks in the jump button code.
 - **ContainerMarker** asks the game's own "does this respawn?" function, the one its location reset uses.
 - **StoreAll** sends each item through the function that the game's own Store button uses.
+- **HorseWhistle** asks the game for the last horse you rode and moves it with the function that quest scripts use.
+- **UnderwaterCombat** exempts the player from the game's "no combat in water" rule. While a weapon is out, it also answers "not swimming" when the game picks an animation for the player. Everything else still sees a swimming player.
 
 The code is found by pattern rather than fixed addresses. A feature that does not find exactly what it expects, for example after a game update, switches itself off and leaves the others running.
 
@@ -70,7 +77,8 @@ Tests:
 
 ```powershell
 # Run the game's own code from your SkyrimSE.exe, without starting the game (1.7.104.0 only).
-# Also: sprintjump_test, containermarker_test, storeall_test, together_test
+# Also: sprintjump_test, containermarker_test, storeall_test, horsewhistle_test,
+# underwatercombat_test, together_test
 .\build\fps_test.exe "<path to>\SkyrimSE.exe"
 
 # Runs a small stand-in game with and without the DLL. Parts: names, web, settings
