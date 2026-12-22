@@ -1,0 +1,36 @@
+// Values in a menu's script (the game's menus are Flash files), and reading them.
+#pragma once
+#include "find.h"
+
+struct MenuValue {  // GFxValue
+    void* iface;
+    uint32_t type, pad;
+    union { double number; bool boolean; void* object; };
+};
+static_assert(sizeof(MenuValue) == 24, "layout used by the game");
+enum : uint32_t { kTypeMask = 0x8F, kBoolean = 2, kNumber = 3, kObject = 6, kDisplayObject = 8, kManaged = 0x40 };
+
+// The game's own functions, set by the features that use them.
+inline bool(__fastcall* g_getMember)(void* iface, void* object, const char* name, MenuValue* out, bool isDisplayObject) = nullptr;
+inline void(__fastcall* g_release)(void* iface, MenuValue* value, void* object) = nullptr;
+
+class ScriptValue {  // releases what it holds
+public:
+    ScriptValue() : v_{} {}
+    ScriptValue(const MenuValue& of, const char* member) : v_{} {
+        const uint32_t type = of.type & kTypeMask;
+        if (of.iface && (type == kObject || type == kDisplayObject))
+            g_getMember(of.iface, of.object, member, &v_, type == kDisplayObject);
+    }
+    ~ScriptValue() { if (v_.type & kManaged) g_release(v_.iface, &v_, v_.object); }
+    ScriptValue(const ScriptValue&) = delete;
+    ScriptValue& operator=(const ScriptValue&) = delete;
+    void Swap(ScriptValue& other) { std::swap(v_, other.v_); }
+    MenuValue* out() { return &v_; }
+    const MenuValue& value() const { return v_; }
+    bool is(uint32_t type) const { return (v_.type & kTypeMask) == type; }
+    double number() const { return is(kNumber) ? v_.number : 0; }
+    bool boolean() const { return is(kBoolean) && v_.boolean; }
+private:
+    MenuValue v_;
+};

@@ -34,6 +34,15 @@ inline bool MapImage(const wchar_t* path) {
         at += block->SizeOfBlock;
     }
     g_base = base;
+    AddVectoredExceptionHandler(1, [](EXCEPTION_POINTERS* e) -> LONG {  // says where the game's code crashed
+        const auto rva = [](DWORD64 p) { return static_cast<long long>(p - reinterpret_cast<DWORD64>(g_base)); };
+        if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION) return EXCEPTION_CONTINUE_SEARCH;
+        printf("CRASH at %llX, from", rva(e->ContextRecord->Rip));
+        for (DWORD64 *s = reinterpret_cast<DWORD64*>(e->ContextRecord->Rsp), n = 0, i = 0; i < 400 && n < 6; ++i)
+            if (rva(s[i]) > 0x1000 && rva(s[i]) < 0x17C8000) { printf(" %llX", rva(s[i])); ++n; }
+        printf("\n");
+        ExitProcess(3);
+    });
     return true;
 }
 

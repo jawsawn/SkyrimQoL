@@ -165,7 +165,7 @@ int wmain(int argc, wchar_t** argv) {
     Check(missing == nullptr, missing ? missing : "everything recognised");
     if (missing) return 1;
     const auto is = [&](auto* p, uint32_t rva) { return reinterpret_cast<uint8_t*>(p) == base + rva; };
-    Check(is(g_game.getMember, 0xCF5A40) && is(g_game.release, 0xCF6890) && is(g_game.getFilterFlag, 0x915090) && is(g_game.getCount, 0x228E80) &&
+    Check(is(g_getMember, 0xCF5A40) && is(g_release, 0xCF6890) && is(g_game.getFilterFlag, 0x915090) && is(g_game.getCount, 0x228E80) &&
         is(g_game.isQuestItem, 0x228E90) && is(g_game.moveItem, 0x9120D0) && is(g_game.updateList, 0x905930) && is(g_game.processMessage, 0x90FF70),
         "functions are the expected ones");
     Check(is(g_game.containerMode, 0x32560B8) && is(g_game.batchMove, 0x3258AC8) && is(g_game.player, 0x3230778) && is(g_game.item3D, 0x32309F8) &&

@@ -5,7 +5,7 @@
 // pressed, each item of the open tab goes through the game's own "move one item" function, the same
 // one its Store and Take All buttons use. Equipped, favorited and quest items are skipped.
 #pragma once
-#include "find.h"
+#include "menuvalue.h"
 #include "patterns.inc"
 
 namespace storeall {
@@ -14,17 +14,7 @@ constexpr Logger Log{ "StoreAll" };
 
 // ---------------------------------------------------------------- game functions and data
 
-struct MenuValue {  // a value in the menu's script (GFxValue)
-    void* iface;
-    uint32_t type, pad;
-    union { double number; bool boolean; void* object; };
-};
-static_assert(sizeof(MenuValue) == 24, "layout used by the game");
-enum : uint32_t { kTypeMask = 0x8F, kBoolean = 2, kNumber = 3, kObject = 6, kDisplayObject = 8, kManaged = 0x40 };
-
 struct Game {
-    bool(__fastcall* getMember)(void* iface, void* object, const char* name, MenuValue* out, bool isDisplayObject);
-    void(__fastcall* release)(void* iface, MenuValue* value, void* object);
     uint32_t(__fastcall* getFilterFlag)(void* listItem);          // which tab an item belongs to
     int(__fastcall* getCount)(void* entry);
     bool(__fastcall* isQuestItem)(void* entry);
@@ -45,29 +35,10 @@ constexpr size_t kListObject = 0x08, kListItems = 0x38, kListCount = 0x48, kList
 constexpr size_t kItemEntry = 0x08, kItemObject = 0x18;
 constexpr uint32_t kItemTabs = 0x3FE;  // weapons 2, apparel 4, potions 8, ... misc 200h; "All" is 3FFh
 
-// ---------------------------------------------------------------- reading the menu's script values
-
-class Member {
-public:
-    Member(const MenuValue& of, const char* name) : v_{} {
-        const uint32_t type = of.type & kTypeMask;
-        if (of.iface && (type == kObject || type == kDisplayObject))
-            g_game.getMember(of.iface, of.object, name, &v_, type == kDisplayObject);
-    }
-    ~Member() { if (v_.type & kManaged) g_game.release(v_.iface, &v_, v_.object); }
-    Member(const Member&) = delete;
-    Member& operator=(const Member&) = delete;
-    const MenuValue& value() const { return v_; }
-    double number() const { return (v_.type & kTypeMask) == kNumber ? v_.number : 0; }
-    bool boolean() const { return (v_.type & kTypeMask) == kBoolean && v_.boolean; }
-private:
-    MenuValue v_;
-};
-
 // The open tab as a flag, or 0 if it is not a single tab on the player's side.
 uint32_t OpenTab(const MenuValue& itemsList) {
-    const Member filterer(itemsList, "_filterer");
-    const double filter = Member(filterer.value(), "iItemFilter").number();
+    const ScriptValue filterer(itemsList, "_filterer");
+    const double filter = ScriptValue(filterer.value(), "iItemFilter").number();
     if (filter < 1 || filter > kItemTabs) return 0;
     const uint32_t tab = static_cast<uint32_t>(filter);
     return (tab & kItemTabs) == tab && (tab & (tab - 1)) == 0 ? tab : 0;
@@ -80,7 +51,7 @@ void StoreOpenTab(void* menu) {
     void* list = At<void*>(menu, kMenuItemList);
     if (!list || At<uint8_t>(list, kListUpdating)) return;
     const auto& itemsList = At<MenuValue>(list, kListObject);
-    if (Member(itemsList, "bDisableInput").boolean()) return;  // the amount slider is open
+    if (ScriptValue(itemsList, "bDisableInput").boolean()) return;  // the amount slider is open
     const uint32_t tab = OpenTab(itemsList);
     if (!tab) return Log("Key pressed: ignored, open one of your own item tabs first");
 
@@ -92,7 +63,7 @@ void StoreOpenTab(void* menu) {
         void* entry = At<void*>(items[i], kItemEntry);
         if (!entry || !(g_game.getFilterFlag(items[i]) & tab)) continue;
         const auto& object = At<MenuValue>(items[i], kItemObject);
-        if (Member(object, "equipState").number() != 0 || Member(object, "favorite").number() != 0 || g_game.isQuestItem(entry)) {
+        if (ScriptValue(object, "equipState").number() != 0 || ScriptValue(object, "favorite").number() != 0 || g_game.isQuestItem(entry)) {
             ++kept;
             continue;
         }
@@ -163,8 +134,8 @@ const char* FindGame(uint8_t* base) {
     for (uint8_t* p = process; p < process + 0x100; ++p) if (zoomPart.Matches(p)) { zoom = p; break; }
     if (!zoom) return "the container menu's message handler";
 
-    g.getMember = reinterpret_cast<decltype(g.getMember)>(getMember);
-    g.release = reinterpret_cast<decltype(g.release)>(release);
+    g_getMember = reinterpret_cast<decltype(g_getMember)>(getMember);
+    g_release = reinterpret_cast<decltype(g_release)>(release);
     g.getFilterFlag = reinterpret_cast<decltype(g.getFilterFlag)>(getFilterFlag);
     g.getCount = reinterpret_cast<decltype(g.getCount)>(getCount);
     g.isQuestItem = reinterpret_cast<decltype(g.isQuestItem)>(Rip(quest + 4));

@@ -1,4 +1,4 @@
-// SkyrimQoL - six small improvements for Skyrim Special/Anniversary Edition in one DLL, no SKSE needed.
+// SkyrimQoL - twelve small improvements for Skyrim Special/Anniversary Edition in one DLL, no SKSE needed.
 // Each feature has its own header and can be switched off in SkyrimQoL.ini.
 //
 // Ships as hid.dll in the game folder, and works the same if renamed to winhttp.dll or dinput8.dll.
@@ -18,8 +18,14 @@
 #include "storeall.h"
 #include "horsewhistle.h"
 #include "underwatercombat.h"
+#include "bookmarker.h"
+#include "mousefix.h"
+#include "forgeupgrade.h"
+#include "volumekeys.h"
+#include "calmhorse.h"
+#include "horsecantdie.h"
 
-#define SKYRIMQOL_VERSION "0.2"
+#define SKYRIMQOL_VERSION "0.6"
 
 namespace {
 
@@ -44,6 +50,12 @@ HRESULT WINAPI HookCreate(IDXGIAdapter* adapter, D3D_DRIVER_TYPE type, HMODULE s
         if (Enabled(L"StoreAll", storeall::Log)) storeall::Start(base);
         if (Enabled(L"HorseWhistle", horsewhistle::Log)) horsewhistle::Start(base);
         if (Enabled(L"UnderwaterCombat", underwatercombat::Log)) underwatercombat::Start(base);
+        if (Enabled(L"BookMarker", bookmarker::Log)) bookmarker::Start(base);
+        if (Enabled(L"MouseFix", mousefix::Log)) mousefix::Start(base);
+        if (Enabled(L"ForgeUpgrade", forgeupgrade::Log)) forgeupgrade::Start(base);
+        if (Enabled(L"VolumeKeys", volumekeys::Log)) volumekeys::Start(base, desc ? desc->OutputWindow : nullptr);
+        if (Enabled(L"CalmHorse", calmhorse::Log)) calmhorse::Start(base);
+        if (Enabled(L"HorseCantDie", horsecantdie::Log)) horsecantdie::Start(base);
     }
     fps::BeforeSwapChain(desc);
     const HRESULT hr = g_origCreate(adapter, type, software, flags, levels, numLevels, sdk, desc, chain, device, level, context);

@@ -16,6 +16,12 @@ $steps = @(
     "$cl test\storeall_test.cpp /Fe:build\storeall_test.exe /link user32.lib version.lib",
     "$cl test\horsewhistle_test.cpp /Fe:build\horsewhistle_test.exe /link user32.lib version.lib",
     "$cl test\underwatercombat_test.cpp /Fe:build\underwatercombat_test.exe /link user32.lib version.lib",
+    "$cl test\bookmarker_test.cpp /Fe:build\bookmarker_test.exe /link user32.lib version.lib",
+    "$cl test\mousefix_test.cpp /Fe:build\mousefix_test.exe /link user32.lib version.lib",
+    "$cl test\forgeupgrade_test.cpp /Fe:build\forgeupgrade_test.exe /link user32.lib version.lib",
+    "$cl test\volumekeys_test.cpp /Fe:build\volumekeys_test.exe /link user32.lib version.lib",
+    "$cl test\calmhorse_test.cpp /Fe:build\calmhorse_test.exe /link user32.lib version.lib",
+    "$cl test\horsecantdie_test.cpp /Fe:build\horsecantdie_test.exe /link user32.lib version.lib",
     "$cl test\together_test.cpp /Fe:build\together_test.exe /link user32.lib version.lib",
     "$cl test\fakegame.cpp build\fakegame_asm.obj /Fe:build\live\game.exe /link hid.lib setupapi.lib dinput8.lib d3d11.lib dxguid.lib user32.lib",
     "$cl test\fakeweb.cpp /Fe:build\live\web.exe /link winhttp.lib"

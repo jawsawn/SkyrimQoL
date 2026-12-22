@@ -1,10 +1,10 @@
 // One key brings your horse: the last one you rode, as remembered by the game.
 //
-// The game only remembers a horse that is yours or has no owner, so a stolen horse is never called.
+// A stolen horse is never called, see horse.h.
 // The horse is moved with the game's own "move to" function, the one quest scripts use.
 #pragma once
 #include <cmath>
-#include "player.h"
+#include "horse.h"
 
 namespace horsewhistle {
 
@@ -13,7 +13,6 @@ constexpr Logger Log{ "HorseWhistle" };
 struct Vec3 { float x, y, z; };
 
 struct Game {
-    void*(__fastcall* lastHorse)();
     void*(__fastcall* getWorld)(void* actor);
     void(__fastcall* moveTo)(void* actor, const uint32_t* targetHandle, void* cell, void* world, const Vec3* position, const Vec3* angle);
     bool(__fastcall* isOnMount)(void* actor);
@@ -53,7 +52,7 @@ Vec3 FindSpot(void* actor) {
 // Moves the horse. Returns the message to show, or null for none.
 const char* CallHorse(void* actor) {
     if (g_game.isOnMount(actor)) return nullptr;
-    void* horse = g_game.lastHorse();
+    void* horse = horse::Last();
     constexpr uint32_t kDeleted = 0x20, kDisabled = 0x800;
     if (!horse || (At<uint32_t>(horse, player::kFormFlags) & (kDeleted | kDisabled))) return "You have no horse to call.";
     if (IsDead(horse)) return "Your horse is dead.";
@@ -89,9 +88,7 @@ void __fastcall OnUpdate(void* actor) {
 // Fills g_game. Returns null, or what could not be recognised.
 const char* FindGame(uint8_t* base) {
     Game g{};
-    uint8_t* last = FindCode(base, "48 83 EC 38 48 C7 44 24 28 FE FF FF FF 48 8B 0D ?? ?? ?? ?? 48 8B 01 48 8D 54 24 58 FF 90 A0 08 00 00 "
-        "48 C7 44 24 20 00 00 00 00 48 8D 54 24 20 48 8B C8 E8 ?? ?? ?? ?? 90");
-    if (!last) return "the last horse you rode";
+    if (!horse::Find(base)) return "the last horse you rode";
     uint8_t* move = FindCode(base, "48 8B 77 60 48 8B CF E8 ?? ?? ?? ?? 4C 8B C8 48 8D 45 D8 48 89 44 24 28 48 8D 45 E8 48 89 44 24 20 "
         "4C 8B C6 49 8B D7 48 8B CB E8 ?? ?? ?? ??");
     if (!move) return "moving a character";
@@ -117,7 +114,6 @@ const char* FindGame(uint8_t* base) {
         !FindCode(base, "40 53 48 83 EC 20 48 8B C1 49 8B D9 33 C9 49 89 09 48 85 C0 74 29 80 78 1A 3E 48 0F 44 C8 48 85 C9 74 1C 48 8B 01 "
             "B2 01 FF 90 C8 04 00 00 84 C0 74 0D 48 B8 00 00 00 00 00 00 F0 3F 48 89 03 8B 0D")) return "the combat check";
 
-    g.lastHorse = reinterpret_cast<decltype(g.lastHorse)>(last);
     g.getWorld = reinterpret_cast<decltype(g.getWorld)>(Rip(move + 0x8));
     g.moveTo = reinterpret_cast<decltype(g.moveTo)>(Rip(move + 0x2B));
     g.isOnMount = reinterpret_cast<decltype(g.isOnMount)>(mount);
