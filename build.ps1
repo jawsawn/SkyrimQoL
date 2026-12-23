@@ -35,6 +35,9 @@ $steps = @(
     "$cl test\lefthand_test.cpp /Fe:build\lefthand_test.exe /link user32.lib version.lib",
     "$cl test\preview_test.cpp /Fe:build\preview_test.exe /link user32.lib version.lib",
     "$cl test\werewolfrest_test.cpp /Fe:build\werewolfrest_test.exe /link user32.lib version.lib",
+    "$cl test\lootall_test.cpp /Fe:build\lootall_test.exe /link user32.lib version.lib",
+    "$cl test\horsestorage_test.cpp /Fe:build\horsestorage_test.exe /link user32.lib version.lib",
+    "$cl test\rednamefix_test.cpp /Fe:build\rednamefix_test.exe /link user32.lib version.lib",
     "$cl test\together_test.cpp /Fe:build\together_test.exe /link user32.lib version.lib",
     "$cl test\fakegame.cpp build\fakegame_asm.obj /Fe:build\live\game.exe /link hid.lib setupapi.lib dinput8.lib d3d11.lib dxguid.lib user32.lib",
     "$cl test\fakeweb.cpp /Fe:build\live\web.exe /link winhttp.lib"

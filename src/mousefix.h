@@ -79,13 +79,8 @@ const char* FindGame(uint8_t* base, Places& places) {
     uint8_t* callMovie = FindCode(base,
         "48 83 EC 38 8B 44 24 60 89 44 24 28 4C 89 4C 24 20 4D 8B C8 4C 8B C2 48 8B 51 58 E8 ?? ?? ?? ?? 48 83 C4 38 C3");
     uint8_t* callObject = FindCallObject(base);
-    uint8_t* getMember = FindCode(base,
-        "48 89 5C 24 18 56 57 41 56 48 83 EC 40 80 BC 24 80 00 00 00 00 49 8B D9 49 8B F8 48 8B F2 4C 8B F1 74 48 48 8B 11 "
-        "48 8B CE E8 ?? ?? ?? ?? 48 85 C0 74 0C 48 8D B0 98 00 00 00 48 85 F6 75 2C 48 85 DB 74 17 8B 43 08 C1 E8 06 A8 01 "
-        "74 08 48 8B CB E8 ?? ?? ?? ?? 33 FF 89 7B 08");
-    uint8_t* release = FindCode(base,
-        "40 53 48 83 EC 20 8B 42 08 49 8B D8 25 8F 00 00 00 83 F8 04 74 6B 83 F8 05 74 58 76 78 83 F8 07 76 2C 83 F8 08 75 "
-        "6E 41 FF 08");
+    uint8_t* getMember = FindGetMember(base);
+    uint8_t* release = FindRelease(base);
     if (!callMovie || !callObject || !getMember || !release) return "the menus' script functions";
 
     const char equipName[] = "\0AttemptEquip";

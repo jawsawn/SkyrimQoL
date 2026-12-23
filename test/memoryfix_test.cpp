@@ -1,5 +1,5 @@
-// Lets the real SkyrimSE.exe's own code release real textures on this computer's graphics card, and measures how much
-// graphics memory is still in use afterwards. "original" as second argument leaves the game's code as it is.
+// Lets the real SkyrimSE.exe's own code release real textures on this computer's graphics card, and counts how many still
+// exist afterwards. Graphics memory is measured too, but Windows also takes it away while another game needs it. "original" as second argument leaves the game's code as it is.
 // The addresses are for game version 1.7.104.0; the DLL itself does not use them.
 #include "image.h"
 #include "../src/memoryfix.h"
@@ -14,7 +14,21 @@ static ID3D11Device* g_device;
 static ID3D11DeviceContext* g_context;
 static IDXGIAdapter3* g_adapter;
 static int g_freed;
+static long g_alive;  // textures that Direct3D has not destroyed
 static void Freed(void*, size_t) { ++g_freed; }
+
+struct Tag : IUnknown {  // attached to a texture, which lets go of it when it is destroyed
+    long users = 1;
+    Tag() { InterlockedIncrement(&g_alive); }
+    HRESULT __stdcall QueryInterface(REFIID, void** out) override { *out = this; AddRef(); return S_OK; }
+    ULONG __stdcall AddRef() override { return InterlockedIncrement(&users); }
+    ULONG __stdcall Release() override {
+        const long left = InterlockedDecrement(&users);
+        if (left == 0) { InterlockedDecrement(&g_alive); delete this; }
+        return left;
+    }
+};
+static const GUID kTag = { 0x5b1d7c11, 0x3c0e, 0x4b57, { 0x9a, 0x21, 0x6e, 0x0f, 0x44, 0x12, 0x8d, 0x90 } };
 
 static double UsedMB() {
     g_context->ClearState();
@@ -52,6 +66,9 @@ static double Travel(int rounds, bool inUse) {
             const D3D11_SUBRESOURCE_DATA data{ pixels.data(), 4096, 0 };
             if (FAILED(g_device->CreateTexture2D(&d, &data, &t->picture)) || FAILED(g_device->CreateShaderResourceView(t->picture, nullptr, &t->view)))
                 ExitProcess(5);
+            Tag* tag = new Tag;
+            t->picture->SetPrivateDataInterface(kTag, tag);
+            tag->Release();
             t->users = 2;
         }
         g_context->Flush();
@@ -79,13 +96,13 @@ int wmain(int argc, wchar_t** argv) {
         Check(!memoryfix::FindGame(g_base), "a second time it is not recognised");
     }
     const double left = Travel(4, true);
-    printf("        1024 MB of textures in use loaded and released, %.0f MB still in memory\n", left);
-    Check(original ? left > 900 : left < 100, original ? "the original keeps them" : "they are gone");
+    printf("        256 textures (1024 MB) in use loaded and released, %ld still exist, %.0f MB still in graphics memory\n", g_alive, left);
+    Check(original ? g_alive == 256 : g_alive == 0 && left < 100, original ? "the original keeps them" : "they are gone");
     Check(g_freed == 4 * 64, "each texture's own record is freed once, by its last user");
     if (!original) {
         const double rest = Travel(4, false);
-        printf("        the same with textures that are not in use: %.0f MB\n", rest);
-        Check(rest < 100 && g_freed == 8 * 64, "gone as well");
+        printf("        the same with textures that are not in use: %ld, %.0f MB\n", g_alive, rest);
+        Check(g_alive == 0 && rest < 100 && g_freed == 8 * 64, "gone as well");
         Texture empty{};
         empty.users = 1;
         Real<void(void*, Texture*)>(0x100F190)(nullptr, &empty);

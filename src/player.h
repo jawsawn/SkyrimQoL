@@ -6,8 +6,9 @@ namespace player {
 
 // Offsets into the player and other characters.
 constexpr size_t kFormFlags = 0x10, kAngleZ = 0x50, kPosition = 0x54, kCell = 0x60, kActorState = 0xC0, kWeaponBits = 0xCC, kRace = 0x1F8;
-constexpr size_t kRaceFlags = 0x108, kCellFlags = 0x40;
+constexpr size_t kRaceFlags = 0x108, kCellFlags = 0x40, kPlayerFlags = 0xBEC;
 constexpr uint32_t kSwimming = 0x400;  // movement flag in kActorState + 8
+constexpr uint8_t kUpdateCrosshair = 2;  // in kPlayerFlags: write the text under the crosshair again
 
 inline bool IsSwimming(void* actor) { return (At<uint32_t>(actor, kActorState + 8) & kSwimming) != 0; }
 // 0 put away, 1 wants to draw, 2 drawing, 3 drawn, 4 wants to put away, 5 putting away
@@ -15,7 +16,7 @@ inline uint32_t WeaponState(void* actor) { return At<uint32_t>(actor, kWeaponBit
 
 using Callback = void(__fastcall*)(void* player);
 inline void(__fastcall* g_update)(void* player, float seconds) = nullptr;
-inline Callback g_callbacks[8] = {};
+inline Callback g_callbacks[12] = {};
 inline int g_count = 0;
 
 inline void __fastcall HookUpdate(void* self, float seconds) {
@@ -42,7 +43,7 @@ inline const uint8_t* FindDrawWeapon(uint8_t* base) {
 // Calls back after each update of the player: once per frame, on the main thread, not while paused.
 inline bool OnUpdate(uint8_t* base, Callback callback) {
     constexpr size_t kUpdate = 0xAD;
-    if (g_count == 8) return false;
+    if (g_count == static_cast<int>(std::size(g_callbacks))) return false;
     if (!g_update) {
         const uint8_t* function = FindCode(base, "48 8B C4 55 56 57 41 54 41 55 41 56 41 57 48 8D A8 98 FE FF FF 48 81 EC 30 02 00 00 "
             "48 C7 45 48 FE FF FF FF 48 89 58 10 0F 29 70 B8 0F 29 78 A8 44 0F 29 40 98 44 0F 29 48 88 44 0F 29 90 78 FF FF FF "

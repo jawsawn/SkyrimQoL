@@ -16,6 +16,8 @@ inline bool GameInFront() {
     return process == GetCurrentProcessId();
 }
 
+inline bool ShiftDown() { return (GetAsyncKeyState(VK_SHIFT) & 0x8000) != 0 && GameInFront(); }
+
 // Returns null, or what could not be recognised.
 inline const char* FindGame(uint8_t* base) {
     uint8_t* notify = FindCode(base, "40 53 48 83 EC 20 49 8B C9 49 8B D9 E8 ?? ?? ?? ?? 85 C0 74 12 48 8B 0B 41 B0 01 33 D2 48 83 C4 20 5B "

@@ -5,6 +5,7 @@
 // will find. Everything is only read: no item, container or save is changed.
 #pragma once
 #include "find.h"
+#include "patterns.inc"
 #include <string>
 
 namespace preview {
@@ -37,6 +38,8 @@ constexpr size_t kBase = 0x40, kType = 0x1A, kGetText = 0x260 / 8, kIsDead = 0x4
 constexpr uint8_t kContainer = 0x1C, kPerson = 0x2B, kActor = 0x3E;
 constexpr uint8_t kLight = 0x1F, kWeapon = 0x29, kAmmo = 0x2A, kRandomLoot = 0x35;
 constexpr size_t kLines = 6;
+constexpr const char* kOpen = "<font size='16'>";  // where the list begins
+bool g_dots = false;                              // in front of each item, if there is no background behind them
 
 struct Line { std::string name; int32_t count; int64_t worth; };
 
@@ -125,9 +128,9 @@ bool __fastcall HookGetText(void* base, void* ref, GameText* out, uint64_t last)
     std::vector<Line> lines;
     int kinds = 0;
     if (!Look(ref, lines, kinds) || lines.empty()) return shown;  // the game itself writes "(Empty)"
-    std::string text = std::string(out->text) + "<font size='16'>";
+    std::string text = std::string(out->text) + kOpen;
     for (const Line& line : lines) {
-        text += "\n" + line.name;
+        text += (g_dots ? "\n\xE2\x80\xA2 " : "\n") + line.name;
         if (line.count > 1) text += " (" + std::to_string(line.count) + ")";
     }
     if (kinds > static_cast<int>(lines.size())) text += "\n+ " + std::to_string(kinds - lines.size()) + " more";
@@ -180,9 +183,7 @@ const char* FindGame(uint8_t* base, uint8_t*& call) {
         "48 8B 79 08 33 ED 4C 8B 31 0F 29 7C 24 20 48 85 FF 74 05 48 8B 3F EB 03 48 8B FD 48 8B D7 0F 29 74 24 30 49 8B CE E8 ?? ?? ?? ?? "
         "48 8B F0 48 85 FF 74 19 48 8B CF E8"));
     if (!g_game.value) return "what items are worth";
-    g_game.setText = reinterpret_cast<decltype(g_game.setText)>(FindCode(base, "40 57 41 54 41 55 41 56 41 57 48 83 EC 30 48 C7 44 24 20 FE FF FF FF "
-        "48 89 5C 24 60 48 89 6C 24 68 48 89 74 24 70 48 8B FA 48 8B F1 45 33 ED 48 85 D2 74 17 48 C7 C3 FF FF FF FF 0F 1F 44 00 00 "
-        "48 FF C3 44 38 2C 1A 75 F7 EB 03 41 8B DD 44 8B F3 45 85 C0 45 0F 45 F0 41 FF C6 4C 8B 39"));
+    g_game.setText = reinterpret_cast<decltype(g_game.setText)>(FindCode(base, kPatternSetText));
     return g_game.setText ? nullptr : "changing a text";
 }
 
@@ -194,11 +195,15 @@ bool Install(uint8_t* call) {
     return WriteCode(call, code, sizeof(code));
 }
 
-void Start(uint8_t* base) {
+bool Start(uint8_t* base) {
     uint8_t* call = nullptr;
     if (const char* missing = FindGame(base, call)) Log("DISABLED: not recognised in this game version, or changed by another mod: %s", missing);
     else if (!Install(call)) Log("DISABLED: could not change the game's code");
-    else Log("ACTIVE: containers and bodies show up to %d items when you look at them", static_cast<int>(kLines));
+    else {
+        Log("ACTIVE: containers and bodies show up to %d items when you look at them", static_cast<int>(kLines));
+        return true;
+    }
+    return false;
 }
 
 }  // namespace preview

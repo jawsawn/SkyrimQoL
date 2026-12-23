@@ -9,6 +9,8 @@ inline void Check(bool ok, const char* what) {
 }
 
 inline uint8_t* g_base = nullptr;
+// The game's code looks up per-thread data in the first thread storage block, which here is the test's own.
+inline thread_local volatile char g_threadData[0x8000];
 inline bool MapImage(const wchar_t* path) {
     HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
     if (f == INVALID_HANDLE_VALUE) return false;
@@ -34,6 +36,7 @@ inline bool MapImage(const wchar_t* path) {
         at += block->SizeOfBlock;
     }
     g_base = base;
+    g_threadData[0] = 0;  // reserves the memory the game reads for each thread; without it, random values decide what runs
     AddVectoredExceptionHandler(1, [](EXCEPTION_POINTERS* e) -> LONG {  // says where the game's code crashed
         const auto rva = [](DWORD64 p) { return static_cast<long long>(p - reinterpret_cast<DWORD64>(g_base)); };
         if (e->ExceptionRecord->ExceptionCode != EXCEPTION_ACCESS_VIOLATION) return EXCEPTION_CONTINUE_SEARCH;
@@ -52,5 +55,3 @@ template <class F> void Stub(uint32_t rva, F* fn) {  // mov rax, fn / jmp rax
 }
 template <class F> F* Real(uint32_t rva) { return reinterpret_cast<F*>(g_base + rva); }
 
-// The game's code looks up per-thread data in the first thread storage block, which here is the test's own.
-inline thread_local volatile char g_threadData[0x8000];

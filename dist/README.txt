@@ -1,4 +1,4 @@
-﻿SkyrimQoL 0.18 - twenty-four small improvements in one DLL, no SKSE needed
+﻿SkyrimQoL 0.24 - twenty-seven small improvements in one DLL, no SKSE needed
 Checked against game version 1.7.104.0.
 
   FPS              frame rate up to 120 (or your own limit) with physics at the right speed
@@ -21,11 +21,14 @@ Checked against game version 1.7.104.0.
   MouseLookFix     looking up and down is as fast at 120 FPS as at 60, and as left and right
   StuckMouseFix    a click is no longer ignored after another menu opened during the last one
   UnlearnedMarker  "Iron Sword of Embers •" means you can still learn its enchantment
-  SkipLogos        no logos at the start
+  SkipLogos        no logos at the start (off by default, it still has problems)
   LeftHandKey      press G to put away what your left hand holds, so you can block with your weapon,
                    and again to take it back
   ContainerPreview look at a container or a dead body to see up to six things in it
   WerewolfRest     werewolves get Rested, Well Rested and the family bonuses from sleeping too
+  LootAll          hold Shift and press the use button to empty a container or dead body without opening it
+  HorseStorage     hold Shift and press the use button on your horse to open its inventory
+  RedNameFix       names in a container are red only where taking the item is stealing
 
 INSTALL
   1. If you have the separate versions, delete them from the game folder first:
@@ -54,6 +57,7 @@ OTHER MODS
   A feature that finds its game code already changed switches itself off. The others keep working.
 
 UNINSTALL
+  Take your things out of your horse first (see HorseStorage below).
   Delete hid.dll, SkyrimQoL.ini and SkyrimQoL.log. Saves are not affected.
 
 DID IT LOAD?
@@ -68,6 +72,9 @@ GOOD TO KNOW
   HorseWhistle: the horse appears behind you, it does not gallop in and there is no whistle sound.
   It does nothing indoors, in combat, while swimming or while riding. The game does not remember
   stolen horses, so those never come.
+  With RunToYou=1 in SkyrimQoL.ini the horse gallops to you instead and finds its own way around obstacles. If it
+  is far away, it starts not far behind you, out of sight. If it gets stuck, it tries again from closer, and in
+  the end appears behind you.
   CalmHorse and HorseCantDie are for the last horse you rode, and are undone when you ride another.
   A calm horse stays where it is, and also doesn't fight back or run away. Enemies can still hit it.
   Shadowmere fights as before, but can't die either. Summoned horses can.
@@ -132,11 +139,31 @@ GOOD TO KNOW
 
   ContainerPreview: most valuable first, counting the whole pile. "+ 3 more" means there are three more kinds.
   Locked containers show nothing until you open the lock. Living people and ash piles show nothing either.
-  Looking never changes what you find. Mods that change the crosshair text have not been tested.
+  Looking never changes what you find. Background=0 in SkyrimQoL.ini replaces the dark background with a dot
+  before each item. Mods that change the crosshair text or the HUD have not been tested.
 
   WerewolfRest: works the next time you sleep, also in Survival Mode. As for everyone, sleeping at home gives
   Well Rested without a message, and the Lover Stone still replaces these bonuses. If another mod changes the
   game's sleep script, that script is left alone and the log says so.
+
+  LootAll: while you hold Shift, the prompt says "Take All" instead of "Search" wherever this works. It
+  takes the same things as the window's Take All button, and says how much it was. Locked containers
+  start lockpicking as usual. Where it says "Steal from" the normal window opens, so nothing is ever stolen by
+  accident. Pickpocketing and followers open normally too. Dead bodies are emptied including their clothes.
+  Your own storage counts as a container like any other: Shift and use empties it as well.
+  It is always Shift, also if you changed the key for running. Mods that replace looting have not been tested.
+
+  HorseStorage: while you hold Shift, the prompt says "Store" instead of "Ride". Each horse has its own inventory.
+  The game empties the inventory of most horses when you have not been where they are for some days. This feature
+  prevents that, so take your things out before you switch it off or remove the DLL.
+  A horse that dies loses them for good once its body is gone: take them from the body, or keep HorseCantDie on.
+  Horses that belong to someone else ("Steal") and summoned horses have no storage. The V key of StoreAll does
+  not work there. Mods that change horses have not been tested.
+
+  RedNameFix: for containers of people you are on good terms with. There the original game shows everything
+  above a small price in red, although taking it is no crime. In containers that say "Steal from" and while
+  pickpocketing, names are red as before. So are things in a free container that belong to someone else.
+  It only changes the colour, never what counts as stealing, and only in the container window.
 
 REPORTING A BUG
   Send what happened, whether it still happens with that feature set to 0, and SkyrimQoL.log.

@@ -1,4 +1,4 @@
-// SkyrimQoL - twenty-two small improvements for Skyrim Special/Anniversary Edition in one DLL, no SKSE needed.
+// SkyrimQoL - twenty-five small improvements for Skyrim Special/Anniversary Edition in one DLL, no SKSE needed.
 // Each feature has its own header and can be switched off in SkyrimQoL.ini.
 //
 // Ships as hid.dll in the game folder, and works the same if renamed to winhttp.dll or dinput8.dll.
@@ -36,14 +36,18 @@
 #include "skiplogos.h"
 #include "lefthand.h"
 #include "preview.h"
+#include "previewback.h"
 #include "werewolfrest.h"
+#include "lootall.h"
+#include "horsestorage.h"
+#include "rednamefix.h"
 
-#define SKYRIMQOL_VERSION "0.18"
+#define SKYRIMQOL_VERSION "0.24"
 
 namespace {
 
-bool Enabled(const wchar_t* feature, const Logger& log) {
-    if (SettingInt(L"Features", feature, 1) != 0) return true;
+bool Enabled(const wchar_t* feature, const Logger& log, int byDefault = 1) {
+    if (SettingInt(L"Features", feature, byDefault) != 0) return true;
     log("OFF: switched off in SkyrimQoL.ini");
     return false;
 }
@@ -77,10 +81,13 @@ HRESULT WINAPI HookCreate(IDXGIAdapter* adapter, D3D_DRIVER_TYPE type, HMODULE s
         if (Enabled(L"MouseLookFix", mouselook::Log)) mouselook::Start(base);
         if (Enabled(L"StuckMouseFix", stuckbuttons::Log)) stuckbuttons::Start(base);
         if (Enabled(L"UnlearnedMarker", unlearned::Log)) unlearned::Start(base);
-        if (Enabled(L"SkipLogos", skiplogos::Log)) skiplogos::Start(base);
+        if (Enabled(L"SkipLogos", skiplogos::Log, 0)) skiplogos::Start(base);
         if (Enabled(L"LeftHandKey", lefthand::Log)) lefthand::Start(base);
-        if (Enabled(L"ContainerPreview", preview::Log)) preview::Start(base);
+        if (Enabled(L"ContainerPreview", preview::Log) && preview::Start(base)) previewback::Start(base);
         if (Enabled(L"WerewolfRest", werewolfrest::Log)) werewolfrest::Start(base);
+        if (Enabled(L"LootAll", lootall::Log)) lootall::Start(base);
+        if (Enabled(L"HorseStorage", horsestorage::Log)) horsestorage::Start(base);
+        if (Enabled(L"RedNameFix", rednamefix::Log)) rednamefix::Start(base);
     }
     fps::BeforeSwapChain(desc);
     const HRESULT hr = g_origCreate(adapter, type, software, flags, levels, numLevels, sdk, desc, chain, device, level, context);

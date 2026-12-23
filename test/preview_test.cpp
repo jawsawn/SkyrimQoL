@@ -3,7 +3,7 @@
 // The addresses are for game version 1.7.104.0; the DLL itself does not use them.
 #include "menuplayer.h"
 #include "../src/containermarker.h"
-#include "../src/preview.h"
+#include "../src/previewback.h"
 using namespace menuplayer;
 using namespace preview;
 
@@ -310,6 +310,105 @@ int wmain(int argc, wchar_t** argv) {
     Check(hud.Number(R + "numLines") == 9 && hud.Number(R + "textHeight") > small && hud.Number(R + "textHeight") <= hud.Number(R + "_height"), "every line fits in the text field");
     Check(show(oddText).find("|Salt & <Pepper>") != std::string::npos, "special characters arrive as they are");
     Check(show(chestText).find("|Iron Sword|Gold (24)|Lockpick (2)") != std::string::npos, "with the symbol");
+
+    puts("The background");
+    previewback::Places places;
+    missing = previewback::FindGame(g_base, places);
+    if (missing) printf("        %s\n", missing);
+    Check(!missing && at(places.crosshair) == 0x933688 && at(places.door) == 0x933761 && at(g_getMember) == 0xCF5A40 && at(g_release) == 0xCF6890, "found");
+    if (missing) return 1;
+    Check(previewback::Install(places), "installed");
+    previewback::Places other;
+    Check(previewback::FindGame(g_base, other) != nullptr, "a second copy refuses");
+    const std::string B = H + "ContainerPreviewBack";
+    // Through the changed calls of the game: iface, object, result, name, args, count, isDisplayObject.
+    const auto through = [&](uint8_t* call) { return reinterpret_cast<decltype(g_callObject)>(Rip(call + 1)); };
+    const MenuValue root = hud.Get("_root.HUDMovieBaseInstance");
+    const auto tell = [&](bool on, const std::string& text) {
+        const MenuValue args[10] = { Bool(on), menuplayer::Text(text.c_str()), Bool(true), Bool(false), Bool(false), Bool(true) };
+        through(places.crosshair)(root.iface, root.object, nullptr, "SetCrosshairTarget", args, 10, true);
+        hud.Frames(2);
+    };
+    const auto door = [&](bool on) {
+        const MenuValue args[2] = { Bool(on), menuplayer::Text(on ? "Whiterun" : "") };
+        through(places.door)(root.iface, root.object, nullptr, "SetLoadDoorInfo", args, 2, true);
+        hud.Frames(2);
+    };
+    const auto drawn = [&] { return hud.Number(B + "._width") > 0; };
+    const double elements = hud.Number(H + "HudElements.length");
+    tell(true, "Search\nChest");
+    Check(hud.Number(B + "._width") == -999, "nothing is added before the first list");
+    const auto fits = [&](const std::string& text, int before) {  // compares with where the characters are
+        tell(true, text);
+        struct { double left, top, right, bottom; } seen{ 1e9, 1e9, -1e9, -1e9 };
+        double above = 0;
+        const int lines = static_cast<int>(hud.Number(R + "numLines"));
+        for (int i = 0, n = 0; i < lines; ++i) {
+            const int length = static_cast<int>(hud.Run(R + "getLineLength", { Num(i) }).number);
+            const MenuValue line = hud.Run(R + "getLineMetrics", { Num(i) }), box = hud.Run(R + "getCharBoundaries", { Num(n) });
+            const double y = ScriptValue(box, "y").number(), h = ScriptValue(box, "height").number(), x = ScriptValue(line, "x").number();
+            n += length;
+            if (i < before) { above = y + h; continue; }
+            seen.left = std::min(seen.left, x);
+            seen.right = std::max(seen.right, x + ScriptValue(line, "width").number());
+            seen.top = std::min(seen.top, y);
+            seen.bottom = std::max(seen.bottom, y + h);
+        }
+        const double x = hud.Number(R + "_x"), y = hud.Number(R + "_y");
+        const MenuValue box = hud.Run(B + ".getBounds", { root });
+        const double l = ScriptValue(box, "xMin").number(), r = ScriptValue(box, "xMax").number(), t = ScriptValue(box, "yMin").number(), b = ScriptValue(box, "yMax").number();
+        printf("        text %.0f..%.0f x %.0f..%.0f, name above ends at %.0f, background %.0f..%.0f x %.0f..%.0f\n", x + seen.left, x + seen.right, y + seen.top, y + seen.bottom, y + above, l, r, t, b);
+        return l < x + seen.left && l > x + seen.left - 20 && r > x + seen.right && r < x + seen.right + 20 && t <= y + seen.top && t >= y + above - 1 && b >= y + seen.bottom && b < y + seen.bottom + 15;
+    };
+    Check(fits(chestText, 2), "around three items, not the name");
+    Check(fits(manyText, 2), "around nine lines");
+    Check(fits(oddText, 2), "around one item");
+    Check(fits("Steal from\nA\nB" + oddText.substr(oddText.find("<font size")), 3), "with a line more above the list");
+    Check(hud.Number(H + "HudElements.length") == elements + 1, "added once");
+    Check(hud.Run(B + ".getDepth").number < hud.Run(R + "getDepth").number && hud.Number(B + "._visible") == 1, "behind the text");
+    tell(true, "Search\nChest");
+    Check(!drawn(), "gone when there is no list");
+    tell(true, chestText);
+    Check(drawn(), "back");
+    tell(false, "");
+    Check(!drawn(), "gone when you look away");
+    tell(true, chestText);
+    door(true);
+    Check(!drawn() && std::string(static_cast<const char*>(hud.Get(R + "text").type & 0x40 ? *static_cast<const char* const*>(hud.Get(R + "text").object) : static_cast<const char*>(hud.Get(R + "text").object))) == "Whiterun", "gone when a door's name takes its place");
+    door(false);
+    tell(true, chestText);
+    int apart = 0;
+    for (const char* mode : { "InventoryMode", "DialogueMode", "BookMode", "MovementDisabled", "CartMode", "SleepWaitMode", "JournalMode", "StealthMode", "Favor", "Swimming", "HorseMode", "WarHorseMode", "VATSPlayback", "TweenMode", "BarterMode" }) {
+        hud.Run(H + "ShowElements", { menuplayer::Text(mode), Bool(true) });
+        apart += hud.Number(B + "._visible") != hud.Number(R + "_visible");
+        if (hud.Number(B + "._visible") != hud.Number(R + "_visible")) printf("        %s: text %g, background %g\n", mode, hud.Number(R + "_visible"), hud.Number(B + "._visible"));
+        hud.Run(H + "ShowElements", { menuplayer::Text(mode), Bool(false) });
+        apart += hud.Number(B + "._visible") != hud.Number(R + "_visible");
+    }
+    Check(apart == 0 && hud.Number(B + "._visible") == 1, "hidden and shown together with the text in every menu");
+    QueryPerformanceCounter(&a);
+    for (int i = 0; i < 200; ++i) {
+        const MenuValue args[10] = { Bool(true), menuplayer::Text(manyText.c_str()), Bool(true), Bool(false), Bool(false), Bool(true) };
+        through(places.crosshair)(root.iface, root.object, nullptr, "SetCrosshairTarget", args, 10, true);
+    }
+    QueryPerformanceCounter(&b);
+    const double each = 1000.0 * (b.QuadPart - a.QuadPart) / f.QuadPart / 200;
+    printf("        %.3f ms, once per look\n", each);
+    Check(each < 1, "fast");
+
+    puts("Another HUD");
+    Menu strange("Interface/hudmenu.swf");
+    strange.Frames(5);
+    strange.Run(H + "InitExtensions");
+    strange.Set(H + "HudElements", Num(1));
+    const MenuValue strangeRoot = strange.Get("_root.HUDMovieBaseInstance");
+    const MenuValue args[10] = { Bool(true), menuplayer::Text(chestText.c_str()), Bool(true), Bool(false), Bool(false), Bool(true) };
+    through(places.crosshair)(strangeRoot.iface, strangeRoot.object, nullptr, "SetCrosshairTarget", args, 10, true);
+    Check(g_dots && strange.Number(B + "._width") == -999, "no background is left behind, and dots from now on");
+    memcpy(castCode, g_base + 0x15A97DA, sizeof(castCode));
+    Stub(0x15A97DA, &Cast);
+    plain.name = "Chest";
+    Expect(plain, "Search|Chest <font face='$SkyrimSymbolsFont'>\"|\xE2\x80\xA2 Iron Sword|\xE2\x80\xA2 Gold (24)|\xE2\x80\xA2 Lockpick (2)</font>", "a dot before each item");
     printf("%s\n", g_failures ? "FAILED" : "PASSED");
     return g_failures != 0;
 }

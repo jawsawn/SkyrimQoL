@@ -1,4 +1,14 @@
 // Code the mod relies on, taken from game version 1.7.104.0. ?? matches any byte (addresses).
+#pragma once
+static const char kPatternSetText[] =  // changing a text such as the one under the crosshair
+    "40 57 41 54 41 55 41 56 41 57 48 83 EC 30 48 C7 44 24 20 FE FF FF FF "
+    "48 89 5C 24 60 48 89 6C 24 68 48 89 74 24 70 48 8B FA 48 8B F1 45 33 ED 48 85 D2 74 17 48 C7 C3 FF FF FF FF 0F 1F 44 00 00 "
+    "48 FF C3 44 38 2C 1A 75 F7 EB 03 41 8B DD 44 8B F3 45 85 C0 45 0F 45 F0 41 FF C6 4C 8B 39";
+static const char kPatternPersonText[] =  // the text under the crosshair for a person or animal
+    "48 8B C4 56 57 41 54 41 56 41 57 48 83 EC 50 48 C7 40 D0 FE FF FF FF 48 89 58 08 48 89 68 18 4D 8B F8 48 8B EA "
+    "45 32 F6 48 85 D2 0F 84 ?? ?? ?? ?? 33 F6 80 7A 1A 3E";
+static const char kPatternUpdateCrosshair[] =  // where the game reacts to player::kUpdateCrosshair
+    "48 8B CE E8 ?? ?? ?? ?? F6 86 EC 0B 00 00 02 74 0F 48 8B CE E8 ?? ?? ?? ?? 80 A6 EC 0B 00 00 FD";
 static const char kPatternStoreOne[] =
     "48 89 5C 24 10 48 89 74 24 18 57 48 83 EC 60 48 8B 79 18 48 8B F1 48 85 FF 74 14 48 8B 4F 48 E8 "
     "?? ?? ?? ?? 48 85 C0 74 06 48 8B 58 08 EB 02 33 DB 48 85 DB 0F 84 FE 00 00 00 48 8B 46 28 48 8D "

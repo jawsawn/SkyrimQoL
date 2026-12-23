@@ -1,4 +1,4 @@
-// Maps the real SkyrimSE.exe (without starting it) and installs all twenty-four features into it in the same
+// Maps the real SkyrimSE.exe (without starting it) and installs all twenty-seven features into it in the same
 // order as the DLL. Then does it again, as if a second mod had made the same changes first.
 #include "../src/fps.h"
 #include "../src/sprintjump.h"
@@ -24,7 +24,11 @@
 #include "../src/skiplogos.h"
 #include "../src/lefthand.h"
 #include "../src/preview.h"
+#include "../src/previewback.h"
 #include "../src/werewolfrest.h"
+#include "../src/lootall.h"
+#include "../src/horsestorage.h"
+#include "../src/rednamefix.h"
 
 int wmain(int argc, wchar_t** argv) {
     if (argc < 2) return puts("usage: together_test <SkyrimSE.exe>"), 2;
@@ -75,11 +79,19 @@ int wmain(int argc, wchar_t** argv) {
     check(!lefthand::FindGame(base) && player::OnUpdate(base, &lefthand::OnUpdate), "left hand key");
     uint8_t* crosshair = nullptr;
     check(!preview::FindGame(base, crosshair) && preview::Install(crosshair), "container preview");
+    previewback::Places tell;
+    check(!previewback::FindGame(base, tell) && previewback::Install(tell), "its background");
     void** scripts = werewolfrest::FindGame(base);
     check(scripts && werewolfrest::Install(scripts), "werewolf rest");
-    check(player::g_count == 6, "six of them are called on every player update");
+    CallHook ask;
+    check(!lootall::FindGame(base, ask) && lootall::Install(base, ask), "loot all");
+    check(lootall::FindPrompt(base) && lootall::InstallPrompt(), "\"Take All\" while Shift is held");
+    check(!horsestorage::FindGame(base) && horsestorage::Install(base), "horse storage");
+    CallHook red;
+    check(!rednamefix::FindGame(base, red) && rednamefix::Install(red), "red name fix");
+    check(player::g_count == 8, "eight of them are called on every player update");
     check(fps::ResolveGame(base) && fps::InstallPhysicsHook(), "frame rate");
-    printf("        all twenty-four took %llu ms\n", GetTickCount64() - t);
+    printf("        all twenty-seven took %llu ms\n", GetTickCount64() - t);
 
     puts("Second time: every feature that changes code must refuse");
     check(!sprintjump::RemoveSprintChecks(base), "sprint jump");
@@ -103,7 +115,10 @@ int wmain(int argc, wchar_t** argv) {
     check(!mouselook::FindGame(base, look), "mouse look fix");
     check(!unlearned::FindGame(base), "unlearned marker");
     check(preview::FindGame(base, crosshair) != nullptr, "container preview");
+    check(previewback::FindGame(base, tell) != nullptr, "its background");
     check(!werewolfrest::FindGame(base), "werewolf rest");
+    check(lootall::FindGame(base, ask) != nullptr, "loot all");
+    check(rednamefix::FindGame(base, red) != nullptr, "red name fix");
     check(!fps::ResolveGame(base), "frame rate");
     printf("%s\n", failures ? "FAILED" : "PASSED");
     return failures != 0;

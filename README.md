@@ -1,6 +1,6 @@
 # SkyrimQoL
 
-Twenty-four small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
+Twenty-six small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
 
 | Feature | What it does |
 |---|---|
@@ -24,10 +24,13 @@ Twenty-four small improvements for Skyrim Special/Anniversary Edition in a singl
 | **MouseLookFix** | Makes looking up and down as fast at 120 FPS as at 60, and as fast as left and right |
 | **StuckMouseFix** | A click is no longer ignored after another menu opened during the last one |
 | **UnlearnedMarker** | Shows `Iron Sword of Embers •` for items with an enchantment you can still learn |
-| **SkipLogos** | Skips the logos at the start |
+| **SkipLogos** | Skips the logos at the start. Off by default, because it still has problems |
 | **LeftHandKey** | Press `G` to put away what your left hand holds, so you can block with your weapon, and again to take it back |
 | **ContainerPreview** | Lists up to six things under the name of the container or dead body you look at |
 | **WerewolfRest** | Werewolves get Rested, Well Rested and the family bonuses from sleeping too |
+| **LootAll** | Hold `Shift` and press the use button to empty a container or dead body without opening it |
+| **HorseStorage** | Hold `Shift` and press the use button on your horse to open its inventory |
+| **RedNameFix** | Names in a container are red only where taking the item is stealing |
 
 Made for game version **1.7.104.0** (Steam).
 
@@ -45,7 +48,7 @@ Edit `SkyrimQoL.ini` and restart the game.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat`, `BookMarker`, `MouseFix`, `ForgeUpgrade`, `VolumeKeys`, `CalmHorse`, `HorseCantDie`, `FasterIntro`, `ChopWood`, `TwoRings`, `FastWait`, `MemoryFix`, `MouseLookFix`, `StuckMouseFix`, `UnlearnedMarker`, `SkipLogos`, `LeftHandKey`, `ContainerPreview`, `WerewolfRest` | `1` | `1` on, `0` off |
+| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat`, `BookMarker`, `MouseFix`, `ForgeUpgrade`, `VolumeKeys`, `CalmHorse`, `HorseCantDie`, `FasterIntro`, `ChopWood`, `TwoRings`, `FastWait`, `MemoryFix`, `MouseLookFix`, `StuckMouseFix`, `UnlearnedMarker`, `SkipLogos`, `LeftHandKey`, `ContainerPreview`, `WerewolfRest`, `LootAll`, `HorseStorage`, `RedNameFix` | `1` | `1` on, `0` off. `SkipLogos` is `0` by default |
 | `[FPS]` `FPSLimit` | `120` | Maximum frame rate, `0` for no limit (not recommended) |
 | `[FPS]` `VSync` | `0` | `1` keeps the game's own VSync setting |
 | `[ContainerMarker]` `Symbol` | `dot` | `dot` •, `coin` ¤, `dagger` †, `doubledagger` ‡, `section` §, `arrows` », `ring` °, `cross` ×, `plus` +, `star` *, or up to three ordinary characters. Also `diamond`, `eye`, `magestar`, `dragon` and `daedric` from Skyrim's own symbol fonts |
@@ -53,11 +56,13 @@ Edit `SkyrimQoL.ini` and restart the game.
 | `[UnlearnedMarker]` `Symbol` | `dot` | The same as for BookMarker |
 | `[StoreAll]` `Key` | `V` | One letter or digit |
 | `[HorseWhistle]` `Key` | `H` | One letter or digit |
+| `[HorseWhistle]` `RunToYou` | `0` | `0` the horse appears behind you, `1` it gallops to you |
 | `[LeftHandKey]` `Key` | `G` | One letter or digit |
 | `[FasterIntro]` `Speed` | `200` | Speed of the start of a new game in percent, `100` (normal) to `1000`. Above `400` is experimental |
 | `[FasterIntro]` `UntilDragon` | `1` | `0` fast-forwards only the cart ride |
 | `[ChopWood]` `Chance` | `33` | Chance to get firewood for each hit in percent, `1` to `100` |
 | `[ChopWood]` `Amount` | `1` | How much firewood you get then, `1` to `100` |
+| `[ContainerPreview]` `Background` | `50` | How dark the background behind the list is in percent. `0` means none, with a dot before each item instead |
 | `[FastWait]` `Speed` | `500` | Speed of waiting and sleeping in percent, `100` (normal) to `2000` |
 
 ## Other mods
@@ -72,7 +77,7 @@ Edit `SkyrimQoL.ini` and restart the game.
 - StoreAll leaves equipped items, favorites and quest items with you. It does nothing in the "All" tab, in containers that belong to someone else, when pickpocketing, and with followers. The `[V] Store All` hint only shows where the key works, and is always in English. Keyboard only.
 - The symbol on a container covers the game's normal reset. A quest or another mod can still empty or remove a container. Containers created during play are never marked.
 - Sprint jumps may reach places the game did not intend.
-- HorseWhistle places the horse behind you. It does not gallop in, and there is no whistle sound. It does nothing indoors, in combat, while swimming or while riding. The game does not remember stolen horses, so those never come.
+- HorseWhistle places the horse behind you. It does not gallop in, and there is no whistle sound. It does nothing indoors, in combat, while swimming or while riding. The game does not remember stolen horses, so those never come. With `RunToYou=1` the horse gallops to you instead and finds its own way around obstacles. If it is far away, it starts not far behind you, out of sight. If it gets stuck, it tries again from closer, and in the end appears behind you.
 - CalmHorse and HorseCantDie are for the last horse you rode, and are undone when you ride another. A calm horse stays where it is, and also doesn't fight back or run away. Enemies can still hit it. Shadowmere fights as before, but can't die either. Summoned horses can.
 - UnderwaterCombat adds no animations. With a weapon, spell or fists out, your character moves in the water as on land. Put them away to swim normally. Only the player can do this; werewolves and vampire lords swim as before.
 - BookMarker keeps the symbol after you have read the book. Spell tomes have none. Notes and letters that start a quest count too, but not those that only continue one.
@@ -88,8 +93,11 @@ Edit `SkyrimQoL.ini` and restart the game.
 - MouseLookFix is for third person, horses and dragons. First person is not changed. Up and down will feel much faster than you are used to, about three times at 120 FPS.
 - UnlearnedMarker works in your inventory, containers and shops, not for items lying in the world. The symbol goes away once you have learned the enchantment. Items you cannot disenchant, such as most artifacts, staves and things you enchanted yourself, have none.
 - LeftHandKey works with spells, one-handed weapons and staves, drawn or sheathed. Your right hand is never changed. Your left hand stays empty, also after sheathing, until you press the key again. Shields, torches, scrolls and bound weapons stay. It does nothing while sitting, riding or in a menu. If you quit the game in between, equip the spell or weapon yourself next time.
-- ContainerPreview lists the most valuable things first, counting the whole pile. `+ 3 more` means there are three more kinds. Locked containers show nothing until you open the lock. Living people and ash piles show nothing either. Looking never changes what you find. Mods that change the crosshair text have not been tested.
+- ContainerPreview lists the most valuable things first, counting the whole pile. `+ 3 more` means there are three more kinds. Locked containers show nothing until you open the lock. Living people and ash piles show nothing either. Looking never changes what you find. If another mod changed the HUD and the background cannot be drawn, each item gets a dot instead. Mods that change the crosshair text or the HUD have not been tested.
 - WerewolfRest works the next time you sleep, also in Survival Mode. As for everyone, sleeping at home gives Well Rested without a message, and the Lover Stone still replaces these bonuses. If another mod changes the game's sleep script, that script is left alone and the log says so.
+- With HorseStorage the prompt says "Store" instead of "Ride" while you hold `Shift`. Each horse has its own inventory. The game empties the inventory of most horses when you have not been where they are for some days. This feature prevents that, so **take your things out before you switch it off or remove the DLL**. A horse that dies loses them for good once its body is gone: take them from the body, or keep HorseCantDie on. Horses that belong to someone else ("Steal") and summoned horses have no storage. The `V` key of StoreAll does not work there. Mods that change horses have not been tested.
+- RedNameFix is for containers of people you are on good terms with. There the original game shows everything above a small price in red, although taking it is no crime. In containers that say "Steal from" and while pickpocketing, names are red as before. So are things in a free container that belong to someone else. It only changes the colour, never what counts as stealing, and only in the container window, not for items lying in the world.
+- While you hold `Shift`, the prompt says "Take All" instead of "Search" wherever LootAll works. It takes the same things as the window's Take All button, and says how much it was. Locked containers start lockpicking as usual. Where it says "Steal from" the normal window opens, so nothing is ever stolen by accident. Pickpocketing and followers open normally too. Dead bodies are emptied including their clothes. Your own storage counts as a container like any other. It is always `Shift`, also if you changed the key for running. Mods that replace looting have not been tested.
 
 ## How it works
 
@@ -99,7 +107,7 @@ The game loads `hid.dll` at start, so Windows picks up this one from the game fo
 - **SprintJump** removes the two sprint checks in the jump button code.
 - **ContainerMarker** asks the game's own "does this respawn?" function, the one its location reset uses.
 - **StoreAll** sends each item through the function that the game's own Store button uses. Its key hint is one more button in the menu's own row of hints, added while the menu is open.
-- **HorseWhistle** asks the game for the last horse you rode and moves it with the function that quest scripts use.
+- **HorseWhistle** asks the game for the last horse you rode and moves it with the function that quest scripts use. With `RunToYou=1` it uses the function behind the script command `PathToReference` and plans a new way when you walk on. It gallops with the switch behind the console command `SetPathSprinting`.
 - **UnderwaterCombat** exempts the player from the game's "no combat in water" rule. While a weapon is out, it also answers "not swimming" when the game picks an animation for the player. Everything else still sees a swimming player.
 - **BookMarker** adds the symbol to the book's name in the game's memory when you start playing. Names are not written to saves, so it leaves nothing behind.
 - **MouseFix** asks the menu what is under the cursor just before a click counts, and moves the highlight there with the list's own function. In the original, a click picks the highlighted row, which can be a different one.
@@ -117,8 +125,11 @@ The game loads `hid.dll` at start, so Windows picks up this one from the game fo
 - **UnlearnedMarker** adds the symbol when a list asks for an item's name. It decides which items count with the enchanting table's own functions. Nothing is written to the item or your save.
 - **SkipLogos** empties the setting with the video's name, in memory. The game itself skips the video then.
 - **LeftHandKey** takes the spell off and puts it on again with the functions behind the script commands `UnequipSpell` and `EquipSpell`, and weapons with those of the favorites menu.
-- **ContainerPreview** adds lines to the text under the crosshair, which the game makes once when you look at something. Random loot is decided when a place loads, so it can be read before you open anything. The list only reads: improved items without a stored name show their plain name, because asking the game for the full one would store it.
+- **ContainerPreview** adds lines to the text under the crosshair, which the game makes once when you look at something, and draws a background behind them with the menu's own drawing functions. Random loot is decided when a place loads, so it can be read before you open anything. The list only reads: improved items without a stored name show their plain name, because asking the game for the full one would store it.
 - **WerewolfRest** changes four bytes in the two scripts that turn werewolves away (`PlayerSleepQuestScript` and, for Survival Mode, `Survival_NeedExhaustion`) while the game reads them into memory. The files and your save stay as they are.
+- **HorseStorage** opens the window that the script command `OpenInventory` uses for trading, from the horse's own "use" function, and answers "no" so that you do not get on. When the game puts living horses back to how they were, it asks for that without the part that empties the inventory. The same goes for your horse when you enter a place for the first time.
+- **RedNameFix** answers "you" when the list of a container asks who owns an item without an owner of its own, but only in a window in which the game counts nothing as stolen. The game decides that once for the whole container, but compares the price of each item when it picks the colour.
+- **LootAll** steps in where the game is about to ask for the container window. Locks, keys, traps, scripts and the question of who owns it have been dealt with by then. It goes through the same list the window would show and moves each item with the function behind Take All, then closes the lid.
 
 The code is found by pattern rather than fixed addresses. A feature that does not find exactly what it expects, for example after a game update, switches itself off and leaves the others running.
 
@@ -142,7 +153,8 @@ Tests:
 # underwatercombat_test, bookmarker_test, mousefix_test, forgeupgrade_test, volumekeys_test,
 # calmhorse_test, horsecantdie_test, fasterintro_test, chopwood_test, tworings_test, fastwait_test,
 # memoryfix_test, mouselook_test, stuckbuttons_test, unlearned_test, skiplogos_test, lefthand_test,
-# preview_test, werewolfrest_test, together_test
+# preview_test, werewolfrest_test, lootall_test, horsestorage_test, rednamefix_test,
+# together_test
 .\build\fps_test.exe "<path to>\SkyrimSE.exe"
 
 # Runs a small stand-in game with and without the DLL. Parts: names, web, settings
@@ -151,6 +163,6 @@ powershell -ExecutionPolicy Bypass -File test\live_test.ps1 -Part names
 
 ## Credits
 
-The code was written with AI (Claude) and play-tested by jawsawn. BookMarker, MouseFix, ForgeUpgrade, VolumeKeys, CalmHorse, HorseCantDie, FasterIntro, ChopWood, TwoRings, FastWait, MemoryFix, MouseLookFix, StuckMouseFix, UnlearnedMarker, SkipLogos, LeftHandKey, ContainerPreview and WerewolfRest are new and have had little play-testing so far. They were tested by running the game's own code outside the game.
+The code was written with AI (Claude) and play-tested by jawsawn. BookMarker, MouseFix, ForgeUpgrade, VolumeKeys, CalmHorse, HorseCantDie, FasterIntro, ChopWood, TwoRings, FastWait, MemoryFix, MouseLookFix, StuckMouseFix, UnlearnedMarker, SkipLogos, LeftHandKey, ContainerPreview, WerewolfRest, LootAll, HorseStorage and RedNameFix are new and have had little play-testing so far. They were tested by running the game's own code outside the game.
 
 This is an unofficial fan project, not affiliated with Bethesda.
