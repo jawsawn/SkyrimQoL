@@ -15,7 +15,7 @@ inline uint32_t WeaponState(void* actor) { return At<uint32_t>(actor, kWeaponBit
 
 using Callback = void(__fastcall*)(void* player);
 inline void(__fastcall* g_update)(void* player, float seconds) = nullptr;
-inline Callback g_callbacks[4] = {};
+inline Callback g_callbacks[8] = {};
 inline int g_count = 0;
 
 inline void __fastcall HookUpdate(void* self, float seconds) {
@@ -31,10 +31,18 @@ inline bool SlotIs(uint8_t* base, void** table, size_t index, const uint8_t* fun
     return now == function || !InsideImage(base, now);
 }
 
+// The function behind drawing and sheathing: (character, true to draw).
+constexpr size_t kDrawWeapon = 0xA6;
+inline const uint8_t* FindDrawWeapon(uint8_t* base) {
+    return FindCode(base, "40 57 48 81 EC A0 00 00 00 48 C7 44 24 30 FE FF FF FF 48 89 9C 24 B0 00 00 00 0F B6 FA 48 8B D9 "
+        "84 D2 74 1D E8 ?? ?? ?? ?? 84 C0 0F 85 98 01 00 00 48 8B CB E8 ?? ?? ?? ?? 84 C0 0F 85 88 01 00 00 8B 8B CC 00 00 00 "
+        "8B C1 40 84 FF 0F 84 AD 00 00 00 24 E0 3C 40 0F 84 6D 01 00 00 81 E1 E0 00 00 00 80 F9 60 0F 84 5E 01 00 00 B9 43 00 00 00");
+}
+
 // Calls back after each update of the player: once per frame, on the main thread, not while paused.
 inline bool OnUpdate(uint8_t* base, Callback callback) {
     constexpr size_t kUpdate = 0xAD;
-    if (g_count == 4) return false;
+    if (g_count == 8) return false;
     if (!g_update) {
         const uint8_t* function = FindCode(base, "48 8B C4 55 56 57 41 54 41 55 41 56 41 57 48 8D A8 98 FE FF FF 48 81 EC 30 02 00 00 "
             "48 C7 45 48 FE FF FF FF 48 89 58 10 0F 29 70 B8 0F 29 78 A8 44 0F 29 40 98 44 0F 29 48 88 44 0F 29 90 78 FF FF FF "

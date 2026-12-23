@@ -217,7 +217,7 @@ int wmain(int argc, wchar_t** argv) {
 
     puts("Storing one type");
     Build(kIngredients);
-    const uint32_t result = Send(5, 'G');
+    const uint32_t result = Send(5, 'V');
     printf("        moved: %s\n", Moved().c_str());
     Check(Moved() == "12 salt, 1 wheat, 300 deathbell", "all ingredients are stored in full; favorites and quest items stay");
     Check(result == 0 && g_passedOn == 0, "the key press is marked as handled");
@@ -226,11 +226,11 @@ int wmain(int argc, wchar_t** argv) {
     Check(std::count(g_batchDuring.begin(), g_batchDuring.end(), 1) == 3 && *g_game.batchMove == 0, "refreshes are paused while moving, then back on");
     Check(g_questMessages == 0, "no \"cannot remove quest items\" message");
     const std::vector<Removed> ours = g_removed;
-    Send(5, 'G');
+    Send(5, 'V');
     Check(g_removed.size() == 3, "pressing again before the refresh does nothing");
 
     Build(kWeapons);
-    Send(5, 'G');
+    Send(5, 'V');
     Check(Moved() == "2 steel sword", "weapons: equipped and favorited ones stay");
 
     puts("Compared with the game's own Store button");
@@ -249,34 +249,34 @@ int wmain(int argc, wchar_t** argv) {
     puts("Times it must do nothing");
     const auto quiet = [&](uint32_t type, uint32_t key) { Send(type, key); return g_removed.empty() && g_refreshes == 0; };
     Build(kAll);
-    Check(quiet(5, 'G'), "\"All\" tab");
+    Check(quiet(5, 'V'), "\"All\" tab");
     Build(kIngredients << kContainer);
-    Check(quiet(5, 'G'), "a tab of the container's side");
+    Check(quiet(5, 'V'), "a tab of the container's side");
     Build(kAll << kContainer);
-    Check(quiet(5, 'G'), "the container's \"All\" tab");
+    Check(quiet(5, 'V'), "the container's \"All\" tab");
     Build(0);
     g_filterer = { { "iItemFilter", Num(4294967295.0) } };
-    Check(quiet(5, 'G'), "no tab chosen yet");
+    Check(quiet(5, 'V'), "no tab chosen yet");
     for (int mode : { 1, 2, 3 }) {
         Build(kIngredients);
         *g_game.containerMode = mode;
-        Check(quiet(5, 'G'), mode == 1 ? "someone else's container" : mode == 2 ? "pickpocketing" : "follower");
+        Check(quiet(5, 'V'), mode == 1 ? "someone else's container" : mode == 2 ? "pickpocketing" : "follower");
     }
     Build(kIngredients);
     g_itemsList["bDisableInput"] = Bool(true);
-    Check(quiet(5, 'G'), "amount slider open");
+    Check(quiet(5, 'V'), "amount slider open");
     Build(kIngredients);
     At<float>(g_preview, 0x150) = 1;
-    Check(quiet(5, 'G') && g_passedOn == 1, "item zoomed in");
+    Check(quiet(5, 'V') && g_passedOn == 1, "item zoomed in");
     At<float>(g_preview, 0x150) = 0;
     Build(kIngredients);
-    Check(quiet(6, 'G') && quiet(5, 'R') && quiet(2, 'G') && g_passedOn == 3, "key release, other keys and mouse: passed on to the game");
+    Check(quiet(6, 'V') && quiet(5, 'R') && quiet(2, 'V') && g_passedOn == 3, "key release, other keys and mouse: passed on to the game");
     Build(kIngredients);
-    Check(Send(5, 'G', 8) == 77 && g_removed.empty() && g_passedOn == 1, "other menu messages: passed on to the game");
+    Check(Send(5, 'V', 8) == 77 && g_removed.empty() && g_passedOn == 1, "other menu messages: passed on to the game");
     Build(kBooks);
     g_items[6].count = 0;
     Build(kBooks);
-    Check(quiet(5, 'G'), "empty tab");
+    Check(quiet(5, 'V'), "empty tab");
     Check(g_managed == 0, "every menu value that was read was released");
 
     puts("Settings file");
@@ -285,17 +285,17 @@ int wmain(int argc, wchar_t** argv) {
     const auto keyFrom = [&](const char* text) {
         DeleteFileW(ini);
         if (text) { HANDLE f = CreateFileW(ini, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr); DWORD n; WriteFile(f, text, static_cast<DWORD>(strlen(text)), &n, nullptr); CloseHandle(f); }
-        g_key = 'G';
+        g_key = 'V';
         ReadSettings();
         DeleteFileW(ini);
         return g_key;
     };
-    Check(keyFrom(nullptr) == 'G' && keyFrom("[StoreAll]\r\nKey=G\r\n") == 'G', "no file, or the default: G");
+    Check(keyFrom(nullptr) == 'V' && keyFrom("[StoreAll]\r\nKey=V\r\n") == 'V', "no file, or the default: V");
     Check(keyFrom("; note\r\n[StoreAll]\r\nKey = h \r\n") == 'H' && keyFrom("[StoreAll]\r\nKey=5") == '5', "another letter or digit is used");
-    Check(keyFrom("[StoreAll]\r\nKey=F5\r\n") == 'G' && keyFrom("[StoreAll]\r\nKey=\r\n") == 'G', "anything else falls back to G");
+    Check(keyFrom("[StoreAll]\r\nKey=F5\r\n") == 'V' && keyFrom("[StoreAll]\r\nKey=\r\n") == 'V', "anything else falls back to V");
     g_key = 'H';
     Build(kIngredients);
-    Check(quiet(5, 'G') && (Send(5, 'H'), g_removed.size() == 3), "the chosen key stores, G no longer does");
+    Check(quiet(5, 'V') && (Send(5, 'H'), g_removed.size() == 3), "the chosen key stores, V no longer does");
 
     printf("%s\n", g_failures ? "FAILED" : "PASSED");
     return g_failures != 0;

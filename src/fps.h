@@ -16,6 +16,7 @@ namespace fps {
 constexpr Logger Log{ "FPS" };
 
 LONGLONG g_qpcFreq = 1;
+int g_atLeast = 0;  // another feature needs the limit to be this high for a while
 
 struct Config {
     int  fpsLimit = 120;   // 0 = unlimited
@@ -179,7 +180,7 @@ void LimitFrameRate() {
     static LONGLONG next = 0;
     if (g_cfg.fpsLimit <= 0) return;
 
-    const LONGLONG period = g_qpcFreq / g_cfg.fpsLimit;
+    const LONGLONG period = g_qpcFreq / std::max(g_cfg.fpsLimit, g_atLeast);
     LONGLONG now = Now();
     if (now > next + period) next = now;  // first frame, or we fell behind: restart the schedule
 

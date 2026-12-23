@@ -1,4 +1,4 @@
-// Adds " *" to the on-screen name of containers that never respawn, so you can see where items are
+// Adds a symbol to the on-screen name of containers that never respawn, so you can see where items are
 // safe from the game's reset.
 //
 // The function that builds a container's on-screen text asks for the object's display name. That one
@@ -10,6 +10,7 @@
 
 #pragma once
 #include "common.h"
+#include "symbol.h"
 
 namespace containermarker {
 
@@ -22,6 +23,7 @@ Predicate_t g_respawns = nullptr;   // true if a location reset empties and refi
 Predicate_t g_isCreated = nullptr;  // true if it was created during play; a forced reset can remove those
 
 constexpr uint8_t kTypeContainer = 0x1C;
+char g_mark[symbol::kSize] = " \xE2\x80\xA2";  // what is added to the name
 
 bool IsSafeContainer(void* ref) {
     auto* base = *reinterpret_cast<uint8_t**>(static_cast<uint8_t*>(ref) + 0x40);
@@ -33,10 +35,10 @@ const char* __fastcall HookGetName(void* ref) {
     if (!name || !*name || !IsSafeContainer(ref)) return name;
     // The game appends this to a 260 byte buffer that may already hold the owner's name.
     static thread_local char marked[128];
-    const size_t len = strlen(name);
-    if (len + 3 > sizeof(marked)) return name;
+    const size_t len = strlen(name), extra = strlen(g_mark) + 1;
+    if (len + extra > sizeof(marked)) return name;
     memcpy(marked, name, len);
-    memcpy(marked + len, " *", 3);
+    memcpy(marked + len, g_mark, extra);
     return marked;
 }
 
@@ -150,7 +152,8 @@ bool Install(uint8_t* base) {
 }
 
 void Start(uint8_t* base) {
-    if (Install(base)) Log("ACTIVE: containers that never respawn are marked with *");
+    symbol::Read(L"ContainerMarker", true, g_mark, Log);
+    if (Install(base)) Log("ACTIVE: containers that never respawn are marked with%s", g_mark);
     else Log("DISABLED: this game version is not recognised, or another mod changed the same code");
 }
 

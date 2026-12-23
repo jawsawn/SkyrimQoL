@@ -8,11 +8,19 @@ struct MenuValue {  // GFxValue
     union { double number; bool boolean; void* object; };
 };
 static_assert(sizeof(MenuValue) == 24, "layout used by the game");
-enum : uint32_t { kTypeMask = 0x8F, kBoolean = 2, kNumber = 3, kObject = 6, kDisplayObject = 8, kManaged = 0x40 };
+enum : uint32_t { kTypeMask = 0x8F, kBoolean = 2, kNumber = 3, kString = 4, kObject = 6, kArray = 7, kDisplayObject = 8, kManaged = 0x40 };
 
 // The game's own functions, set by the features that use them.
 inline bool(__fastcall* g_getMember)(void* iface, void* object, const char* name, MenuValue* out, bool isDisplayObject) = nullptr;
 inline void(__fastcall* g_release)(void* iface, MenuValue* value, void* object) = nullptr;
+
+inline bool(__fastcall* g_callObject)(void* iface, void* object, MenuValue* result, const char* name, const MenuValue* args, size_t count, bool isDisplayObject) = nullptr;
+
+inline uint8_t* FindCallObject(uint8_t* base) {
+    return FindCode(base,
+        "40 53 41 54 41 56 41 57 48 81 EC A8 00 00 00 80 BC 24 00 01 00 00 00 49 8B D9 4D 8B E0 4C 8B FA 4C 8B F1 74 2D 48 "
+        "8B 11 49 8B CF E8 ?? ?? ?? ?? 48 85 C0 74 0C 4C 8D B8 98 00 00 00 4D 85 FF 75 11 32 C0 48 81 C4 A8 00 00 00 41 5F");
+}
 
 class ScriptValue {  // releases what it holds
 public:

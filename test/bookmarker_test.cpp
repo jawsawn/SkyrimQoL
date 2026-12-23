@@ -90,16 +90,16 @@ int wmain(int argc, wchar_t** argv) {
     Frame();
     QueryPerformanceCounter(&t1);
     printf("        %u books took %.2f ms\n", list.count, 1000.0 * (t1.QuadPart - t0.QuadPart) / f.QuadPart);
-    const auto countSkill = [] { int n = 0; for (uint32_t id : kSkillBooks) n += Is(g_named["Skyrim.esm:" + std::to_string(id)], "Skill Book *"); return n; };
-    const auto countQuest = [] { int n = 0; for (const Book& b : kQuestBooks) if (auto it = g_named.find(std::string(b.file) + ":" + std::to_string(b.id)); it != g_named.end()) n += Is(it->second, "Quest Book *"); return n; };
+    const auto countSkill = [] { int n = 0; for (uint32_t id : kSkillBooks) n += Is(g_named["Skyrim.esm:" + std::to_string(id)], "Skill Book \xE2\x80\xA2"); return n; };
+    const auto countQuest = [] { int n = 0; for (const Book& b : kQuestBooks) if (auto it = g_named.find(std::string(b.file) + ":" + std::to_string(b.id)); it != g_named.end()) n += Is(it->second, "Quest Book \xE2\x80\xA2"); return n; };
     const int quests = static_cast<int>(std::size(kQuestBooks)) - 3;  // two files are not in use, one name differs
     Check(countSkill() == 90, "all 90 skill books have a star");
-    Check(Is(read, "Skill Book *"), "also one that was already read");
+    Check(Is(read, "Skill Book \xE2\x80\xA2"), "also one that was already read");
     Check(countQuest() == quests, "all quest books have a star");
-    Check(Is(lost, "Lost Legends *") && !strcmp(At<const char*>(lost, 0x38), "<ID=0000ABCD>Lost Legends *"), "a name stored with a text number keeps it");
+    Check(Is(lost, "Lost Legends \xE2\x80\xA2") && !strcmp(At<const char*>(lost, 0x38), "<ID=0000ABCD>Lost Legends \xE2\x80\xA2"), "a name stored with a text number keeps it");
     Check(Is(plain, "The Book of the Dragonborn") && Is(tome, "Spell Tome: Flames"), "an ordinary book and a spell tome have none");
     Check(Is(sameId, "Other File, Same ID") && Is(sameLight, "Other Light File, Same ID"), "books from other files with the same ID have none");
-    Check(Is(modSkill, "Skill Book From a Mod *"), "a skill book added by a mod has one");
+    Check(Is(modSkill, "Skill Book From a Mod \xE2\x80\xA2"), "a skill book added by a mod has one");
     Check(!At<void*>(noName, 0x38) && Is(emptyName, "") && Is(tooLong, longName), "missing, empty and overlong names are left alone");
     Check(!g_off, "still running");
 
@@ -110,12 +110,12 @@ int wmain(int argc, wchar_t** argv) {
     for (void* b : g_books) if (HasMark(Shown(b))) At<const char*>(b, 0x38) = "Fresh";
     Frame();
     int marked = 0;
-    for (void* b : g_books) marked += Is(b, "Fresh *");
+    for (void* b : g_books) marked += Is(b, "Fresh \xE2\x80\xA2");
     Check(marked == 90 + quests + 2, "after the game reads its files again, the stars come back");  // + the two with other names
     std::vector<void*> fewer(g_books.begin() + 1, g_books.end());
     list = { fewer.data(), fewer.size(), static_cast<uint32_t>(fewer.size()) };
     Frame();
-    Check(!g_off && Is(fewer[0], "Fresh *"), "a changed list of books is fine too");
+    Check(!g_off && Is(fewer[0], "Fresh \xE2\x80\xA2"), "a changed list of books is fine too");
 
     puts("If the game's list were something else");
     static uint8_t notABook[0x130];

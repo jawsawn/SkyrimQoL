@@ -5,6 +5,7 @@
 #pragma once
 #include <cmath>
 #include "horse.h"
+#include "hotkey.h"
 
 namespace horsewhistle {
 
@@ -66,18 +67,12 @@ const char* CallHorse(void* actor) {
     return "Your horse is here.";
 }
 
-bool GameInFront() {
-    DWORD process = 0;
-    GetWindowThreadProcessId(GetForegroundWindow(), &process);
-    return process == GetCurrentProcessId();
-}
-
 void __fastcall OnUpdate(void* actor) {
     static bool wasDown = false;
     static ULONGLONG last = 0;
     const bool down = (GetAsyncKeyState(g_key) & 0x8000) != 0, pressed = down && !wasDown;
     wasDown = down;
-    if (!pressed || !GameInFront() || g_game.isInMenu() || !g_game.canMove() || GetTickCount64() - last < 1000) return;
+    if (!pressed || !hotkey::GameInFront() || g_game.isInMenu() || !g_game.canMove() || GetTickCount64() - last < 1000) return;
     last = GetTickCount64();
     if (const char* text = CallHorse(actor)) {
         g_game.notify(text, nullptr, true);
@@ -96,12 +91,7 @@ const char* FindGame(uint8_t* base) {
         "48 8D 79 70 48 8D 5F 18 48 89 5C 24 40 48 8B CB E8 ?? ?? ?? ?? 90 BA A9 00 00 00 48 8B CF E8 ?? ?? ?? ?? 0F B6 F8 "
         "48 85 DB 74 09 48 8B CB E8 ?? ?? ?? ?? 90 40 84 FF 74 0D B0 01");  // a twin that ends in 75 0D gives the opposite answer
     if (!mount) return "the riding check";
-    uint8_t* notify = FindCode(base, "40 53 48 83 EC 20 49 8B C9 49 8B D9 E8 ?? ?? ?? ?? 85 C0 74 12 48 8B 0B 41 B0 01 33 D2 48 83 C4 20 5B "
-        "E9 ?? ?? ?? ?? 48 83 C4 20 5B C3");
-    if (!notify) return "on-screen messages";
-    uint8_t* menu = FindCode(base, "80 3D ?? ?? ?? ?? 00 75 0C 80 3D ?? ?? ?? ?? 00 75 03 32 C0 C3 B0 01 C3");
-    uint8_t* controls = FindCode(base, "48 8B 05 ?? ?? ?? ?? 8B 88 20 01 00 00 81 E1 01 04 00 00 81 F9 01 04 00 00 0F 94 C0 C3");
-    if (!menu || !controls) return "the menu check";
+    if (const char* missing = hotkey::FindGame(base)) return missing;
     uint8_t* land = FindCode(base, "C7 06 00 00 00 C5 E8 ?? ?? ?? ?? 48 8B D8 48 85 C0 74 50 0F B6 40 44 3C 03 72 48 3C 05 76 04 3C 07 77 40 "
         "F6 43 40 01 75 3A 48 8B 8B 28 01 00 00 48 85 C9 74 2E E8 ?? ?? ?? ?? 84 C0 75 25 48 8B CB E8 ?? ?? ?? ?? 48 8B C8 4C 8B C6 "
         "48 8B D7 48 8B 5C 24 30 48 8B 74 24 38 48 83 C4 20 5F E9 ?? ?? ?? ??");
@@ -117,25 +107,17 @@ const char* FindGame(uint8_t* base) {
     g.getWorld = reinterpret_cast<decltype(g.getWorld)>(Rip(move + 0x8));
     g.moveTo = reinterpret_cast<decltype(g.moveTo)>(Rip(move + 0x2B));
     g.isOnMount = reinterpret_cast<decltype(g.isOnMount)>(mount);
-    g.notify = reinterpret_cast<decltype(g.notify)>(Rip(notify + 0x23));
-    g.isInMenu = reinterpret_cast<decltype(g.isInMenu)>(menu);
-    g.canMove = reinterpret_cast<decltype(g.canMove)>(controls);
+    g.notify = hotkey::g_notify;
+    g.isInMenu = hotkey::g_isInMenu;
+    g.canMove = hotkey::g_canMove;
     g.landHeight = reinterpret_cast<decltype(g.landHeight)>(land - 0xBA);
     g.world = reinterpret_cast<void**>(Rip(caller + 0x7));
     g_game = g;
     return nullptr;
 }
 
-void ReadSettings() {
-    wchar_t path[MAX_PATH], key[16] = L"";
-    if (SiblingPath(L"SkyrimQoL.ini", path)) GetPrivateProfileStringW(L"HorseWhistle", L"Key", L"H", key, 16, path);
-    const wchar_t c = towupper(key[0]);
-    if (key[1] == 0 && ((c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9'))) g_key = c;
-    else Log("Key must be one letter or digit, using H");
-}
-
 void Start(uint8_t* base) {
-    ReadSettings();
+    g_key = hotkey::Read(L"HorseWhistle", L'H', Log);
     const char* missing = FindGame(base);
     if (!missing && !player::OnUpdate(base, &OnUpdate)) missing = "the player's update";
     if (missing) Log("DISABLED: this game version is not recognised, or another mod changed the same code (%s)", missing);

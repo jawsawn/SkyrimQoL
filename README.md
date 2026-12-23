@@ -1,21 +1,31 @@
 # SkyrimQoL
 
-Twelve small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
+Twenty-two small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
 
 | Feature | What it does |
 |---|---|
 | **FPS** | Raises the frame rate limit to 120 (or your own value) and keeps physics at the right speed |
 | **SprintJump** | Lets you jump while sprinting |
-| **ContainerMarker** | Shows `Chest *` for containers that the game's reset never empties |
-| **StoreAll** | Press `G` in one of your item tabs to put everything in it into the open container |
+| **ContainerMarker** | Shows `Chest •` for containers that the game's reset never empties |
+| **StoreAll** | Press `V` in one of your item tabs to put everything in it into the open container. The menu shows the key next to its own hints |
 | **HorseWhistle** | Press `H` outdoors to bring the last horse you rode |
 | **UnderwaterCombat** | Lets you use weapons and magic while swimming |
-| **BookMarker** | Shows `Lost Legends *` for books that raise a skill or start a quest |
+| **BookMarker** | Shows `Lost Legends •` for books that raise a skill or start a quest |
 | **MouseFix** | Makes a click in dialogue and item lists pick the row under the cursor |
 | **ForgeUpgrade** | Turns weaker versions of leveled gear, such as Chillrend, into the next one at a forge |
 | **VolumeKeys** | Makes the keyboard's volume and media keys work while the game is in front |
 | **CalmHorse** | Keeps your horse out of fights |
 | **HorseCantDie** | Your horse goes down and gets up again instead of dying |
+| **FasterIntro** | Fast-forwards the start of a new game until the dragon attacks |
+| **ChopWood** | Gives you a chance of firewood when you hit a chopping block with a woodcutter's axe |
+| **TwoRings** | Lets you wear two rings of different kinds, with both enchantments |
+| **FastWait** | Makes waiting and sleeping go by five times as fast |
+| **MemoryFix** | Frees textures that are no longer used, so graphics memory does not fill up |
+| **MouseLookFix** | Makes looking up and down as fast at 120 FPS as at 60, and as fast as left and right |
+| **StuckMouseFix** | A click is no longer ignored after another menu opened during the last one |
+| **UnlearnedMarker** | Shows `Iron Sword of Embers •` for items with an enchantment you can still learn |
+| **SkipLogos** | Skips the logos at the start |
+| **LeftHandKey** | Press `G` to put away what your left hand holds, so you can block with your weapon, and again to take it back |
 
 Made for game version **1.7.104.0** (Steam).
 
@@ -33,11 +43,20 @@ Edit `SkyrimQoL.ini` and restart the game.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat`, `BookMarker`, `MouseFix`, `ForgeUpgrade`, `VolumeKeys`, `CalmHorse`, `HorseCantDie` | `1` | `1` on, `0` off |
+| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat`, `BookMarker`, `MouseFix`, `ForgeUpgrade`, `VolumeKeys`, `CalmHorse`, `HorseCantDie`, `FasterIntro`, `ChopWood`, `TwoRings`, `FastWait`, `MemoryFix`, `MouseLookFix`, `StuckMouseFix`, `UnlearnedMarker`, `SkipLogos`, `LeftHandKey` | `1` | `1` on, `0` off |
 | `[FPS]` `FPSLimit` | `120` | Maximum frame rate, `0` for no limit (not recommended) |
 | `[FPS]` `VSync` | `0` | `1` keeps the game's own VSync setting |
-| `[StoreAll]` `Key` | `G` | One letter or digit |
+| `[ContainerMarker]` `Symbol` | `dot` | `dot` •, `coin` ¤, `dagger` †, `doubledagger` ‡, `section` §, `arrows` », `ring` °, `cross` ×, `plus` +, `star` *, or up to three ordinary characters. Also `diamond`, `eye`, `magestar`, `dragon` and `daedric` from Skyrim's own symbol fonts |
+| `[BookMarker]` `Symbol` | `dot` | The same, except the five from Skyrim's symbol fonts, which only work for containers |
+| `[UnlearnedMarker]` `Symbol` | `dot` | The same as for BookMarker |
+| `[StoreAll]` `Key` | `V` | One letter or digit |
 | `[HorseWhistle]` `Key` | `H` | One letter or digit |
+| `[LeftHandKey]` `Key` | `G` | One letter or digit |
+| `[FasterIntro]` `Speed` | `200` | Speed of the start of a new game in percent, `100` (normal) to `1000`. Above `400` is experimental |
+| `[FasterIntro]` `UntilDragon` | `1` | `0` fast-forwards only the cart ride |
+| `[ChopWood]` `Chance` | `33` | Chance to get firewood for each hit in percent, `1` to `100` |
+| `[ChopWood]` `Amount` | `1` | How much firewood you get then, `1` to `100` |
+| `[FastWait]` `Speed` | `500` | Speed of waiting and sleeping in percent, `100` (normal) to `2000` |
 
 ## Other mods
 
@@ -48,18 +67,25 @@ Edit `SkyrimQoL.ini` and restart the game.
 
 ## Good to know
 
-- StoreAll leaves equipped items, favorites and quest items with you. It does nothing in the "All" tab, in containers that belong to someone else, when pickpocketing, and with followers. Keyboard only.
-- `*` on a container covers the game's normal reset. A quest or another mod can still empty or remove a container. Containers created during play are never marked.
+- StoreAll leaves equipped items, favorites and quest items with you. It does nothing in the "All" tab, in containers that belong to someone else, when pickpocketing, and with followers. The `[V] Store All` hint only shows where the key works, and is always in English. Keyboard only.
+- The symbol on a container covers the game's normal reset. A quest or another mod can still empty or remove a container. Containers created during play are never marked.
 - Sprint jumps may reach places the game did not intend.
 - HorseWhistle places the horse behind you. It does not gallop in, and there is no whistle sound. It does nothing indoors, in combat, while swimming or while riding. The game does not remember stolen horses, so those never come.
 - CalmHorse and HorseCantDie are for the last horse you rode, and are undone when you ride another. A calm horse stays where it is, and also doesn't fight back or run away. Enemies can still hit it. Shadowmere fights as before, but can't die either. Summoned horses can.
 - UnderwaterCombat adds no animations. With a weapon, spell or fists out, your character moves in the water as on land. Put them away to swim normally. Only the player can do this; werewolves and vampire lords swim as before.
-- BookMarker keeps the `*` after you have read the book. Spell tomes have none. Notes and letters that start a quest count too, but not those that only continue one.
+- BookMarker keeps the symbol after you have read the book. Spell tomes have none. Notes and letters that start a quest count too, but not those that only continue one.
 - Quest books are known for the base game, the expansions and the Anniversary Edition creations ([the full list](src/booklist.h)). From other mods, only skill books are marked.
 - MouseFix only acts when the cursor is on a row. If you click beside the list, the highlighted row is still picked, as in the original game. It does nothing while you use a controller.
 - ForgeUpgrade shows `Chillrend (level 19)` at any normal forge if you carry an older version and have reached that level. It uses up the old one and nothing else, one step at a time. **This cannot be undone, so make a separate save before the first time.** Smithing improvements are kept. The new item is not equipped or a favorite. Items that a quest still needs are not offered.
 - The levels are those at which the game itself hands out each version ([the full list](src/gearlist.h)): base game and expansions, no creations or items from other mods. A few steps are odd in the game itself: Dragonbane for level 27 does less extra damage to dragons than the one for level 19, and Miraak's robes are all the same.
 - VolumeKeys leaves the Windows key switched off in the game, as before.
+- FasterIntro skips nothing: horses, scenes, voices and titles all speed up together, so voices sound high. The music and the sound of the cart stay normal. You make your character at normal speed, and from the dragon's attack on everything is normal again. Loading a save from between the two goes fast as well. The speed you get depends on your frame rate: twice as fast takes 60 FPS and four times takes 120. Below that it goes as fast as it safely can. Above `400` the frame rate limit goes up while it is fast, and at 120 FPS or less the game moves in big jumps, which is more likely to break something. Mods that replace the start of the game have not been tested.
+- ChopWood never runs out. Only the ordinary woodcutter's axe counts, and only when you swing it yourself. Sitting down to chop works as before.
+- TwoRings shows only the ring you put on last. A third ring replaces the older one. The two must be different kinds, such as a gold and a silver ring: with two gold rings, taking off one would end the enchantment of both, so the second replaces the first. Followers still wear one. If you remove the DLL, both rings stay on until you take one off or put on another.
+- MemoryFix is for a bug in game versions 1.7.99 and 1.7.104. In other versions it says `DISABLED`.
+- MouseLookFix is for third person, horses and dragons. First person is not changed. Up and down will feel much faster than you are used to, about three times at 120 FPS.
+- UnlearnedMarker works in your inventory, containers and shops, not for items lying in the world. The symbol goes away once you have learned the enchantment. Items you cannot disenchant, such as most artifacts, staves and things you enchanted yourself, have none.
+- LeftHandKey works with spells, one-handed weapons and staves, drawn or sheathed. Your right hand is never changed. Your left hand stays empty, also after sheathing, until you press the key again. Shields, torches, scrolls and bound weapons stay. It does nothing while sitting, riding or in a menu. If you quit the game in between, equip the spell or weapon yourself next time.
 
 ## How it works
 
@@ -68,15 +94,25 @@ The game loads `hid.dll` at start, so Windows picks up this one from the game fo
 - **FPS** turns off the game's own limiter, limits the frame rate itself, and sets the physics step to the real length of each frame.
 - **SprintJump** removes the two sprint checks in the jump button code.
 - **ContainerMarker** asks the game's own "does this respawn?" function, the one its location reset uses.
-- **StoreAll** sends each item through the function that the game's own Store button uses.
+- **StoreAll** sends each item through the function that the game's own Store button uses. Its key hint is one more button in the menu's own row of hints, added while the menu is open.
 - **HorseWhistle** asks the game for the last horse you rode and moves it with the function that quest scripts use.
 - **UnderwaterCombat** exempts the player from the game's "no combat in water" rule. While a weapon is out, it also answers "not swimming" when the game picks an animation for the player. Everything else still sees a swimming player.
-- **BookMarker** adds the `*` to the book's name in the game's memory when you start playing. Names are not written to saves, so it leaves nothing behind.
+- **BookMarker** adds the symbol to the book's name in the game's memory when you start playing. Names are not written to saves, so it leaves nothing behind.
 - **MouseFix** asks the menu what is under the cursor just before a click counts, and moves the highlight there with the list's own function. In the original, a click picks the highlighted row, which can be a different one.
 - **ForgeUpgrade** gives the forge menu a copy of the game's recipe list with a few recipes added. They exist only in the DLL's memory and are not game records, so they cannot end up in a save. The item you get is the game's own.
 - **VolumeKeys** makes the game ask Windows for a shared keyboard instead of an exclusive one. Key messages that would then reach the game's window are dropped, so that nothing else changes.
 - **CalmHorse** makes the function that starts every fight refuse for your horse. The game already refuses there in some cases, for example for a horse that is being ridden.
 - **HorseCantDie** adds a "yes" when the game works out whether your horse is "essential", the word for characters that go down instead of dying. The game works this out again on every update, so nothing lasting is changed.
+- **FasterIntro** makes every tick of the game's clock longer while the opening quest is between the cart ride and the dragon's attack. Walking, scenes and scripts all follow that clock, so they stay together, and to the game it looks like a lower frame rate. Voices and the opening titles have clocks of their own and get the same speed. The game limits sounds to double speed, and that limit is raised only if you ask for more. Above four times the speed, physics may also take more steps per frame until the fast part is over.
+- **ChopWood** looks at the game's own report of what a swing hit, the one that ore veins react to, and adds the firewood with the function behind the scripts' `AddItem`.
+- **TwoRings** skips the check for "what is in the way" when you put on a second ring. Both are worn in the game's normal way, so nothing special ends up in your save.
+- **FastWait** shortens the one-second pause that the wait menu makes before each hour. Every hour still passes one by one, as before.
+- **MemoryFix** skips a second round of releases. When the last user of a texture is gone, the game releases each part of it twice. If the graphics card is still using the texture, that breaks Direct3D's count, and the texture stays in memory until the game is closed.
+- **MouseLookFix** replaces the length of the frame by a fixed number in three places. The game multiplies both mouse directions by that length, but divides only left and right by it first.
+- **StuckMouseFix** tells the menu that saw a mouse button go down when the button is let go, even if another menu gets that event. It reports this as outside the menu's window, so it never counts as a click.
+- **UnlearnedMarker** adds the symbol when a list asks for an item's name. It decides which items count with the enchanting table's own functions. Nothing is written to the item or your save.
+- **SkipLogos** empties the setting with the video's name, in memory. The game itself skips the video then.
+- **LeftHandKey** takes the spell off and puts it on again with the functions behind the script commands `UnequipSpell` and `EquipSpell`, and weapons with those of the favorites menu.
 
 The code is found by pattern rather than fixed addresses. A feature that does not find exactly what it expects, for example after a game update, switches itself off and leaves the others running.
 
@@ -96,9 +132,10 @@ Tests:
 
 ```powershell
 # Run the game's own code from your SkyrimSE.exe, without starting the game (1.7.104.0 only).
-# Also: sprintjump_test, containermarker_test, storeall_test, horsewhistle_test,
+# Also: sprintjump_test, containermarker_test, storeall_test, storeallhint_test, horsewhistle_test,
 # underwatercombat_test, bookmarker_test, mousefix_test, forgeupgrade_test, volumekeys_test,
-# calmhorse_test, horsecantdie_test, together_test
+# calmhorse_test, horsecantdie_test, fasterintro_test, chopwood_test, tworings_test, fastwait_test,
+# memoryfix_test, mouselook_test, stuckbuttons_test, unlearned_test, skiplogos_test, lefthand_test, together_test
 .\build\fps_test.exe "<path to>\SkyrimSE.exe"
 
 # Runs a small stand-in game with and without the DLL. Parts: names, web, settings
@@ -107,6 +144,6 @@ powershell -ExecutionPolicy Bypass -File test\live_test.ps1 -Part names
 
 ## Credits
 
-The code was written with AI (Claude) and play-tested by jawsawn. BookMarker, MouseFix, ForgeUpgrade, VolumeKeys, CalmHorse and HorseCantDie are new and have had little play-testing so far. They were tested by running the game's own code outside the game.
+The code was written with AI (Claude) and play-tested by jawsawn. BookMarker, MouseFix, ForgeUpgrade, VolumeKeys, CalmHorse, HorseCantDie, FasterIntro, ChopWood, TwoRings, FastWait, MemoryFix, MouseLookFix, StuckMouseFix, UnlearnedMarker, SkipLogos and LeftHandKey are new and have had little play-testing so far. They were tested by running the game's own code outside the game.
 
 This is an unofficial fan project, not affiliated with Bethesda.

@@ -220,7 +220,7 @@ int wmain(int argc, wchar_t** argv) {
     mousefix::Places places;
     Check(mousefix::FindGame(g_base, places) == nullptr, "everything was recognised");
     const auto is = [](auto* fn, uint32_t rva) { return reinterpret_cast<uint8_t*>(fn) == g_base + rva; };
-    Check(is(places.event, 0x116EE07) && places.equip.size() == 6 && is(mousefix::g_callMovie, 0xD4B150) && is(mousefix::g_callObject, 0xCF6160) &&
+    Check(is(places.event, 0x116EE07) && places.equip.size() == 6 && is(mousefix::g_callMovie, 0xD4B150) && is(g_callObject, 0xCF6160) &&
         is(mousefix::g_callMenu, 0x117A9D0) && is(g_getMember, 0xCF5A40) && is(g_release, 0xCF6890), "at the right places, six equip commands");
 
     puts("\n===== The original game (wrong picks are expected here)");

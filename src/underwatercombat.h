@@ -99,9 +99,7 @@ const char* FindGame(uint8_t* base) {
     if (!draw) return "the drawing check";
     uint8_t* change = FindCode(base, "48 3B 3D ?? ?? ?? ?? 75 1A BA 2B 00 00 00 44 8D 42 D7 48 8B 0D ?? ?? ?? ?? E8 ?? ?? ?? ?? E9 ?? ?? ?? ??");
     if (!change) return "starting to swim";
-    const uint8_t* drawWeapon = FindCode(base, "40 57 48 81 EC A0 00 00 00 48 C7 44 24 30 FE FF FF FF 48 89 9C 24 B0 00 00 00 0F B6 FA 48 8B D9 "
-        "84 D2 74 1D E8 ?? ?? ?? ?? 84 C0 0F 85 98 01 00 00 48 8B CB E8 ?? ?? ?? ?? 84 C0 0F 85 88 01 00 00 8B 8B CC 00 00 00 "
-        "8B C1 40 84 FF 0F 84 AD 00 00 00 24 E0 3C 40 0F 84 6D 01 00 00 81 E1 E0 00 00 00 80 F9 60 0F 84 5E 01 00 00 B9 43 00 00 00");
+    const uint8_t* drawWeapon = player::FindDrawWeapon(base);
     if (!drawWeapon) return "drawing a weapon";
     // The two small functions behind the checks must be the ones we know.
     uint8_t* hasFlag = Rip(condition + 0x30);
@@ -110,7 +108,7 @@ const char* FindGame(uint8_t* base) {
     uint8_t* mayDraw = Rip(draw + 0x2C);
     if (!Pattern("48 8B 81 F8 01 00 00 8B 88 08 01 00 00 8B C1 C1 E8 06 A8 01 75 03 32 C0 C3 C1 E9 0B F6 D1 80 E1 01 0F B6 C1 C3").Matches(mayDraw))
         return "the race's combat in water setting";
-    constexpr size_t kDrawWeapon = 0xA6;
+    constexpr size_t kDrawWeapon = player::kDrawWeapon;
     void** table = player::FunctionTable(base);
     if (!table || !player::SlotIs(base, table, kDrawWeapon, drawWeapon)) return "the player's functions";
 

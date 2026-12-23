@@ -1,18 +1,29 @@
-SkyrimQoL 0.6 - twelve small improvements in one DLL, no SKSE needed
+﻿SkyrimQoL 0.16 - twenty-two small improvements in one DLL, no SKSE needed
 Checked against game version 1.7.104.0.
 
   FPS              frame rate up to 120 (or your own limit) with physics at the right speed
   SprintJump       jump while sprinting
-  ContainerMarker  "Chest *" means the game's reset never empties this container
-  StoreAll         press G in one of your item tabs to put everything in it into the container
+  ContainerMarker  "Chest •" means the game's reset never empties this container
+  StoreAll         press V in one of your item tabs to put everything in it into the container
   HorseWhistle     press H outdoors to bring the last horse you rode
   UnderwaterCombat use weapons and magic while swimming
-  BookMarker       "Lost Legends *" means the book raises a skill or starts a quest
+  BookMarker       "Lost Legends •" means the book raises a skill or starts a quest
   MouseFix         a click in dialogue and item lists picks the row under the cursor
   ForgeUpgrade     turn weaker versions of leveled gear, such as Chillrend, into the next one
   VolumeKeys       the keyboard's volume and media keys work while the game is in front
   CalmHorse        your horse stays out of fights
   HorseCantDie     your horse goes down and gets up again instead of dying
+  FasterIntro      fast-forwards the start of a new game until the dragon attacks
+  ChopWood         hit a chopping block with a woodcutter's axe to get firewood
+  TwoRings         wear two rings of different kinds, both enchantments work
+  FastWait         waiting and sleeping go by five times as fast
+  MemoryFix        frees textures that are no longer used, so graphics memory does not fill up
+  MouseLookFix     looking up and down is as fast at 120 FPS as at 60, and as left and right
+  StuckMouseFix    a click is no longer ignored after another menu opened during the last one
+  UnlearnedMarker  "Iron Sword of Embers •" means you can still learn its enchantment
+  SkipLogos        no logos at the start
+  LeftHandKey      press G to put away what your left hand holds, so you can block with your weapon,
+                   and again to take it back
 
 INSTALL
   1. If you have the separate versions, delete them from the game folder first:
@@ -24,8 +35,9 @@ INSTALL
   2. Copy hid.dll and SkyrimQoL.ini into the folder that contains SkyrimSE.exe.
 
 SETTINGS
-  Open SkyrimQoL.ini. Each feature can be set to 1 (on) or 0 (off). The FPS limit and the keys
-  for StoreAll and HorseWhistle are there too. Restart the game after a change.
+  Open SkyrimQoL.ini. Each feature can be set to 1 (on) or 0 (off). The FPS limit, the symbols
+  for containers, books and enchanted items, the keys for StoreAll, HorseWhistle and LeftHandKey, the speed of FasterIntro and
+  FastWait, the chance and amount of ChopWood are there too. Restart the game after a change.
 
 IF ANOTHER MOD ALREADY HAS A hid.dll
   Rename this one to winhttp.dll or dinput8.dll. It works the same under all three names, and no
@@ -48,8 +60,8 @@ DID IT LOAD?
 
 GOOD TO KNOW
   StoreAll keeps equipped items, favorites and quest items with you. It does nothing in the All tab,
-  in containers that belong to someone else, when pickpocketing, and with followers.
-  * covers the game's normal reset. A quest or another mod can still empty or remove a container.
+  in containers that belong to someone else, when pickpocketing, and with followers. The [V] Store All hint shows in the menu where the key works.
+  The symbol on a container covers the game's normal reset. A quest or another mod can still empty or remove a container.
 
   HorseWhistle: the horse appears behind you, it does not gallop in and there is no whistle sound.
   It does nothing indoors, in combat, while swimming or while riding. The game does not remember
@@ -61,7 +73,7 @@ GOOD TO KNOW
   character moves in the water as on land. Put them away to swim normally. Only the player can do
   this, and werewolves and vampire lords swim as before.
 
-  BookMarker: the * stays after you have read the book. Spell tomes have none. Notes and letters
+  BookMarker: the symbol stays after you have read the book. Spell tomes have none. Notes and letters
   that start a quest count too, but not those that only continue one. Quest books are known for the
   base game, the expansions and the Anniversary Edition creations. From other mods, only skill books
   are marked.
@@ -82,6 +94,39 @@ GOOD TO KNOW
   than the one for level 19 (the one for level 36 does more again), and Miraak's robes are all the same.
 
   VolumeKeys: the Windows key stays off in the game, as before.
+
+  FasterIntro: nothing is skipped. Horses, scenes, voices and titles all speed up together, so
+  voices sound high. The music and the sound of the cart stay normal. You make your character at
+  normal speed, and from the dragon's attack on everything is normal again. Loading a save from
+  between the two goes fast as well. UntilDragon=0 fast-forwards only the cart ride.
+  Speed can be 100 to 1000. Twice as fast takes 60 FPS and four times takes 120; below that it goes
+  as fast as it safely can. Above 400 is experimental: the frame rate limit goes up while it is
+  fast, and the game moves in bigger jumps. If anything goes wrong, use 400 or less. Mods that
+  replace the start of the game have not been tested.
+
+  ChopWood: each hit has a 33% chance to give one firewood, without end. Only the ordinary woodcutter's axe counts, and
+  only when you swing it yourself. Sitting down to chop works as before.
+
+  TwoRings: only the ring you put on last is visible on your hand. A third ring replaces the older one.
+  The two must be different kinds, such as a gold and a silver ring: with two gold rings, taking off
+  one would end the enchantment of both, so the second replaces the first. Only for you, not for
+  followers. If you remove this, both rings stay on until you take one off or put on another.
+
+  FastWait: every hour still passes one by one, only the pause between them is shorter.
+
+  MemoryFix is for a bug in game versions 1.7.99 and 1.7.104. In other versions it says DISABLED.
+
+  MouseLookFix is for third person, horses and dragons. First person is not changed. Up and
+  down will feel much faster than you are used to, about three times at 120 FPS.
+
+  UnlearnedMarker: in your inventory, containers and shops, not for items lying in the world. The symbol
+  goes away once you have learned the enchantment. Items you cannot disenchant, such as most artifacts,
+  staves and things you enchanted yourself, have none.
+
+  LeftHandKey: works with spells, one-handed weapons and staves, drawn or sheathed. Your right hand is
+  never changed. Your left hand stays empty, also after sheathing, until you press the key again.
+  Shields, torches, scrolls and bound weapons stay. It does nothing while sitting, riding or in a menu.
+  If you quit the game in between, equip the spell or weapon yourself next time.
 
 REPORTING A BUG
   Send what happened, whether it still happens with that feature set to 0, and SkyrimQoL.log.

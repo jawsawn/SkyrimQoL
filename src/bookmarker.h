@@ -1,8 +1,8 @@
-// Adds " *" to the name of every book that raises a skill or starts a quest.
+// Adds a symbol to the name of every book that raises a skill or starts a quest.
 //
 // A book's name is stored once, in the game's record of that book, and everything reads it from there: the
 // world, inventories, containers and shops. So the names are changed there, in memory, once a game is running.
-// Book names are not written to saves, so without the mod the stars are simply gone.
+// Book names are not written to saves, so without the mod the symbols are simply gone.
 //
 // Nothing in the game's code is changed. Its own functions are used to look up a book and to set a name.
 
@@ -10,6 +10,7 @@
 #include "booklist.h"
 #include "player.h"
 #include "records.h"
+#include "symbol.h"
 
 namespace bookmarker {
 
@@ -30,6 +31,7 @@ void(__fastcall* g_setName)(void* string, const char* name) = nullptr;
 void* g_sample = nullptr;  // a marked book, and where it is in the list
 uint32_t g_sampleIndex = 0, g_listCount = 0;
 bool g_off = false;
+char g_mark[symbol::kSize] = " \xE2\x80\xA2";  // what is added to the name
 
 bool IsBook(void* record) {
     return record && At<void**>(record, 0) == g_bookTable && At<void**>(record, kName)[5] == reinterpret_cast<void*>(g_getName);
@@ -38,18 +40,18 @@ bool IsBook(void* record) {
 const char* Name(void* book) { return g_getName(static_cast<uint8_t*>(book) + kName); }
 
 bool HasMark(const char* name) {
-    const size_t len = name ? strlen(name) : 0;
-    return len > 2 && memcmp(name + len - 2, " *", 2) == 0;
+    const size_t len = name ? strlen(name) : 0, extra = strlen(g_mark);
+    return len > extra && memcmp(name + len - extra, g_mark, extra) == 0;
 }
 
-bool Mark(void* book) {  // true if the book has a star afterwards
+bool Mark(void* book) {  // true if the book has the symbol afterwards
     const char* name = Name(book);
     if (HasMark(name)) return true;
     char marked[512];
-    const size_t len = name ? strlen(name) : 0;
-    if (!len || len + 3 > sizeof(marked)) return false;
+    const size_t len = name ? strlen(name) : 0, extra = strlen(g_mark) + 1;
+    if (!len || len + extra > sizeof(marked)) return false;
     memcpy(marked, name, len);
-    memcpy(marked + len, " *", 3);
+    memcpy(marked + len, g_mark, extra);
     g_setName(static_cast<uint8_t*>(book) + kName + 8, marked);
     return true;
 }
@@ -115,7 +117,8 @@ bool Install(uint8_t* base) {
 }
 
 void Start(uint8_t* base) {
-    if (Install(base)) Log("ACTIVE: books that raise a skill or start a quest are marked with *");
+    symbol::Read(L"BookMarker", false, g_mark, Log);
+    if (Install(base)) Log("ACTIVE: books that raise a skill or start a quest are marked with%s", g_mark);
     else Log("DISABLED: this game version is not recognised, or another mod changed the same code");
 }
 

@@ -28,7 +28,7 @@ struct Game {
     void** processSlot;   // where processMessage is stored in the menu's function table
 } g_game;
 
-uint32_t g_key = 'G';
+uint32_t g_key = 'V';
 
 constexpr size_t kMenuItemList = 0x48, kMenuChangedCount = 0x70;
 constexpr size_t kListObject = 0x08, kListItems = 0x38, kListCount = 0x48, kListUpdating = 0x50;
@@ -161,18 +161,22 @@ bool InstallHook() {
 
 void ReadSettings() {
     wchar_t path[MAX_PATH], key[16] = L"";
-    if (SiblingPath(L"SkyrimQoL.ini", path)) GetPrivateProfileStringW(L"StoreAll", L"Key", L"G", key, 16, path);
+    if (SiblingPath(L"SkyrimQoL.ini", path)) GetPrivateProfileStringW(L"StoreAll", L"Key", L"V", key, 16, path);
     const wchar_t c = towupper(key[0]);
     if (key[1] == 0 && ((c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9'))) g_key = c;
-    else Log("Key must be one letter or digit, using G");
+    else Log("Key must be one letter or digit, using V");
 }
 
-void Start(uint8_t* base) {
+bool Start(uint8_t* base) {
     ReadSettings();
     if (const char* missing = FindGame(base))
         Log("DISABLED: this game version is not recognised, or another mod changed the same code (%s)", missing);
     else if (!InstallHook()) Log("DISABLED: could not change the container menu");
-    else Log("ACTIVE: press %c in one of your item tabs to store everything in it", static_cast<char>(g_key));
+    else {
+        Log("ACTIVE: press %c in one of your item tabs to store everything in it", static_cast<char>(g_key));
+        return true;
+    }
+    return false;
 }
 
 }  // namespace storeall

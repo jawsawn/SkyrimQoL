@@ -11,6 +11,7 @@
 // list's own function, the same one it uses when the cursor enters a row. If the cursor is not on a row,
 // or a controller is in use, nothing is changed.
 #pragma once
+#include "menuevents.h"
 #include "menuvalue.h"
 
 namespace mousefix {
@@ -18,11 +19,9 @@ namespace mousefix {
 constexpr Logger Log{ "MouseFix" };
 
 bool(__fastcall* g_callMovie)(void* movie, const char* path, MenuValue* result, const MenuValue* args, uint32_t count);
-bool(__fastcall* g_callObject)(void* iface, void* object, MenuValue* result, const char* name, const MenuValue* args, size_t count, bool isDisplayObject);
 void(__fastcall* g_callMenu)(void* movie, const char* name, void* args);
 
-constexpr size_t kMovieCall = 0xB8, kMovieEvent = 0x168;  // places in the menu player's function table
-constexpr uint32_t kMouseDown = 2;
+constexpr size_t kMovieCall = 0xB8;  // place in the menu player's function table
 
 MenuValue Number(double n) {
     MenuValue v{};
@@ -57,9 +56,8 @@ void SelectUnderCursor(void* movie) {
     }
 }
 
-uint32_t __fastcall HookEvent(void* movie, uint32_t* event) {
-    if (event && *event == kMouseDown) SelectUnderCursor(movie);
-    return At<uint32_t(__fastcall*)(void*, uint32_t*)>(At<void*>(movie, 0), kMovieEvent)(movie, event);
+void BeforeEvent(void* movie, uint32_t* event) {
+    if (*event == menuevents::kMouseDown) SelectUnderCursor(movie);
 }
 
 void __fastcall HookAttemptEquip(void* movie, const char* name, void* args) {
@@ -76,15 +74,11 @@ struct Places {
 
 // Returns null, or what could not be recognised.
 const char* FindGame(uint8_t* base, Places& places) {
-    uint8_t* menuEvent = FindCode(base,
-        "48 83 EC 28 44 8B 42 08 41 83 F8 06 75 26 48 8B 49 10 48 85 C9 74 1D 48 8B 52 10 48 85 D2 74 14 48 8B 01 48 8B "
-        "52 10 FF 90 68 01 00 00 33 C0 48 83 C4 28 C3");
-    if (!menuEvent) return "the menus' event handler";
+    uint8_t* event = menuevents::FindGame(base);
+    if (!event) return "the menus' event handler";
     uint8_t* callMovie = FindCode(base,
         "48 83 EC 38 8B 44 24 60 89 44 24 28 4C 89 4C 24 20 4D 8B C8 4C 8B C2 48 8B 51 58 E8 ?? ?? ?? ?? 48 83 C4 38 C3");
-    uint8_t* callObject = FindCode(base,
-        "40 53 41 54 41 56 41 57 48 81 EC A8 00 00 00 80 BC 24 00 01 00 00 00 49 8B D9 4D 8B E0 4C 8B FA 4C 8B F1 74 2D 48 "
-        "8B 11 49 8B CF E8 ?? ?? ?? ?? 48 85 C0 74 0C 4C 8D B8 98 00 00 00 4D 85 FF 75 11 32 C0 48 81 C4 A8 00 00 00 41 5F");
+    uint8_t* callObject = FindCallObject(base);
     uint8_t* getMember = FindCode(base,
         "48 89 5C 24 18 56 57 41 56 48 83 EC 40 80 BC 24 80 00 00 00 00 49 8B D9 49 8B F8 48 8B F2 4C 8B F1 74 48 48 8B 11 "
         "48 8B CE E8 ?? ?? ?? ?? 48 85 C0 74 0C 48 8D B0 98 00 00 00 48 85 F6 75 2C 48 85 DB 74 17 8B 43 08 C1 E8 06 A8 01 "
@@ -119,7 +113,7 @@ const char* FindGame(uint8_t* base, Places& places) {
         !Pattern("40 57 48 83 EC 40 48 C7 44 24 20 FE FF FF FF 48 89 5C 24 50 48 89 74 24 60 48 8B DA 48 8B F9").Matches(callMenu))
         return "the equip command";
 
-    places.event = menuEvent + 0x27;
+    places.event = event;
     g_callMovie = reinterpret_cast<decltype(g_callMovie)>(callMovie);
     g_callObject = reinterpret_cast<decltype(g_callObject)>(callObject);
     g_callMenu = reinterpret_cast<decltype(g_callMenu)>(callMenu);
@@ -129,16 +123,9 @@ const char* FindGame(uint8_t* base, Places& places) {
 }
 
 bool Install(const Places& places) {
-    CallHook event{ places.event, reinterpret_cast<void*>(&HookEvent) };
     CallHook equip{ places.equip[0], reinterpret_cast<void*>(&HookAttemptEquip) };
-    if (!event.Prepare() || !equip.Prepare()) return false;
-    DWORD old;
-    if (!VirtualProtect(event.call, 6, PAGE_EXECUTE_READWRITE, &old)) return false;
-    event.call[0] = 0xE8;  // a direct call is one byte shorter, so one "do nothing" follows it
-    event.call[5] = 0x90;
-    memcpy(event.call + 1, &event.rel, 4);
-    VirtualProtect(event.call, 6, old, &old);
-    FlushInstructionCache(GetCurrentProcess(), event.call, 6);
+    if (!equip.Prepare() || !menuevents::Install(places.event)) return false;
+    menuevents::g_before = &BeforeEvent;
     uint8_t* const jump = equip.call + 5 + equip.rel;
     for (uint8_t* call : places.equip) {
         CallHook one{ call, equip.hook };

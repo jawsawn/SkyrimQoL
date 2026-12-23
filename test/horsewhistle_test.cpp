@@ -171,7 +171,7 @@ int wmain(int argc, wchar_t** argv) {
         DeleteFileW(ini);
         if (text) { HANDLE f = CreateFileW(ini, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, 0, nullptr); DWORD n; WriteFile(f, text, static_cast<DWORD>(strlen(text)), &n, nullptr); CloseHandle(f); }
         g_key = 'H';
-        ReadSettings();
+        g_key = hotkey::Read(L"HorseWhistle", L'H', Log);
         DeleteFileW(ini);
         return g_key;
     };

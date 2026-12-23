@@ -68,6 +68,16 @@ inline void** FindFunctionTable(uint8_t* base, const char* typeName) {
     return table;
 }
 
+// Overwrites a few bytes of the game's code.
+inline bool WriteCode(uint8_t* place, const void* bytes, size_t size) {
+    DWORD old;
+    if (!VirtualProtect(place, size, PAGE_EXECUTE_READWRITE, &old)) return false;
+    memcpy(place, bytes, size);
+    VirtualProtect(place, size, old, &old);
+    FlushInstructionCache(GetCurrentProcess(), place, size);
+    return true;
+}
+
 // Replaces one entry of a class's function table.
 inline bool SwapSlot(void** slot, void* hook) {
     DWORD old;
