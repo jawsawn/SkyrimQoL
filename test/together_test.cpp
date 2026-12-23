@@ -1,4 +1,4 @@
-// Maps the real SkyrimSE.exe (without starting it) and installs all twenty-two features into it in the same
+// Maps the real SkyrimSE.exe (without starting it) and installs all twenty-four features into it in the same
 // order as the DLL. Then does it again, as if a second mod had made the same changes first.
 #include "../src/fps.h"
 #include "../src/sprintjump.h"
@@ -23,6 +23,8 @@
 #include "../src/unlearned.h"
 #include "../src/skiplogos.h"
 #include "../src/lefthand.h"
+#include "../src/preview.h"
+#include "../src/werewolfrest.h"
 
 int wmain(int argc, wchar_t** argv) {
     if (argc < 2) return puts("usage: together_test <SkyrimSE.exe>"), 2;
@@ -71,9 +73,13 @@ int wmain(int argc, wchar_t** argv) {
     check(rows && unlearned::Install(rows), "unlearned marker");
     check(skiplogos::FindGame(base) != nullptr, "skip logos");
     check(!lefthand::FindGame(base) && player::OnUpdate(base, &lefthand::OnUpdate), "left hand key");
+    uint8_t* crosshair = nullptr;
+    check(!preview::FindGame(base, crosshair) && preview::Install(crosshair), "container preview");
+    void** scripts = werewolfrest::FindGame(base);
+    check(scripts && werewolfrest::Install(scripts), "werewolf rest");
     check(player::g_count == 6, "six of them are called on every player update");
     check(fps::ResolveGame(base) && fps::InstallPhysicsHook(), "frame rate");
-    printf("        all twenty-two took %llu ms\n", GetTickCount64() - t);
+    printf("        all twenty-four took %llu ms\n", GetTickCount64() - t);
 
     puts("Second time: every feature that changes code must refuse");
     check(!sprintjump::RemoveSprintChecks(base), "sprint jump");
@@ -96,6 +102,8 @@ int wmain(int argc, wchar_t** argv) {
     check(!memoryfix::FindGame(base), "memory fix");
     check(!mouselook::FindGame(base, look), "mouse look fix");
     check(!unlearned::FindGame(base), "unlearned marker");
+    check(preview::FindGame(base, crosshair) != nullptr, "container preview");
+    check(!werewolfrest::FindGame(base), "werewolf rest");
     check(!fps::ResolveGame(base), "frame rate");
     printf("%s\n", failures ? "FAILED" : "PASSED");
     return failures != 0;

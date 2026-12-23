@@ -35,8 +35,10 @@
 #include "unlearned.h"
 #include "skiplogos.h"
 #include "lefthand.h"
+#include "preview.h"
+#include "werewolfrest.h"
 
-#define SKYRIMQOL_VERSION "0.16"
+#define SKYRIMQOL_VERSION "0.18"
 
 namespace {
 
@@ -77,6 +79,8 @@ HRESULT WINAPI HookCreate(IDXGIAdapter* adapter, D3D_DRIVER_TYPE type, HMODULE s
         if (Enabled(L"UnlearnedMarker", unlearned::Log)) unlearned::Start(base);
         if (Enabled(L"SkipLogos", skiplogos::Log)) skiplogos::Start(base);
         if (Enabled(L"LeftHandKey", lefthand::Log)) lefthand::Start(base);
+        if (Enabled(L"ContainerPreview", preview::Log)) preview::Start(base);
+        if (Enabled(L"WerewolfRest", werewolfrest::Log)) werewolfrest::Start(base);
     }
     fps::BeforeSwapChain(desc);
     const HRESULT hr = g_origCreate(adapter, type, software, flags, levels, numLevels, sdk, desc, chain, device, level, context);

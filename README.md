@@ -1,6 +1,6 @@
 # SkyrimQoL
 
-Twenty-two small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
+Twenty-four small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
 
 | Feature | What it does |
 |---|---|
@@ -26,6 +26,8 @@ Twenty-two small improvements for Skyrim Special/Anniversary Edition in a single
 | **UnlearnedMarker** | Shows `Iron Sword of Embers •` for items with an enchantment you can still learn |
 | **SkipLogos** | Skips the logos at the start |
 | **LeftHandKey** | Press `G` to put away what your left hand holds, so you can block with your weapon, and again to take it back |
+| **ContainerPreview** | Lists up to six things under the name of the container or dead body you look at |
+| **WerewolfRest** | Werewolves get Rested, Well Rested and the family bonuses from sleeping too |
 
 Made for game version **1.7.104.0** (Steam).
 
@@ -43,7 +45,7 @@ Edit `SkyrimQoL.ini` and restart the game.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat`, `BookMarker`, `MouseFix`, `ForgeUpgrade`, `VolumeKeys`, `CalmHorse`, `HorseCantDie`, `FasterIntro`, `ChopWood`, `TwoRings`, `FastWait`, `MemoryFix`, `MouseLookFix`, `StuckMouseFix`, `UnlearnedMarker`, `SkipLogos`, `LeftHandKey` | `1` | `1` on, `0` off |
+| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat`, `BookMarker`, `MouseFix`, `ForgeUpgrade`, `VolumeKeys`, `CalmHorse`, `HorseCantDie`, `FasterIntro`, `ChopWood`, `TwoRings`, `FastWait`, `MemoryFix`, `MouseLookFix`, `StuckMouseFix`, `UnlearnedMarker`, `SkipLogos`, `LeftHandKey`, `ContainerPreview`, `WerewolfRest` | `1` | `1` on, `0` off |
 | `[FPS]` `FPSLimit` | `120` | Maximum frame rate, `0` for no limit (not recommended) |
 | `[FPS]` `VSync` | `0` | `1` keeps the game's own VSync setting |
 | `[ContainerMarker]` `Symbol` | `dot` | `dot` •, `coin` ¤, `dagger` †, `doubledagger` ‡, `section` §, `arrows` », `ring` °, `cross` ×, `plus` +, `star` *, or up to three ordinary characters. Also `diamond`, `eye`, `magestar`, `dragon` and `daedric` from Skyrim's own symbol fonts |
@@ -86,6 +88,8 @@ Edit `SkyrimQoL.ini` and restart the game.
 - MouseLookFix is for third person, horses and dragons. First person is not changed. Up and down will feel much faster than you are used to, about three times at 120 FPS.
 - UnlearnedMarker works in your inventory, containers and shops, not for items lying in the world. The symbol goes away once you have learned the enchantment. Items you cannot disenchant, such as most artifacts, staves and things you enchanted yourself, have none.
 - LeftHandKey works with spells, one-handed weapons and staves, drawn or sheathed. Your right hand is never changed. Your left hand stays empty, also after sheathing, until you press the key again. Shields, torches, scrolls and bound weapons stay. It does nothing while sitting, riding or in a menu. If you quit the game in between, equip the spell or weapon yourself next time.
+- ContainerPreview lists the most valuable things first, counting the whole pile. `+ 3 more` means there are three more kinds. Locked containers show nothing until you open the lock. Living people and ash piles show nothing either. Looking never changes what you find. Mods that change the crosshair text have not been tested.
+- WerewolfRest works the next time you sleep, also in Survival Mode. As for everyone, sleeping at home gives Well Rested without a message, and the Lover Stone still replaces these bonuses. If another mod changes the game's sleep script, that script is left alone and the log says so.
 
 ## How it works
 
@@ -113,6 +117,8 @@ The game loads `hid.dll` at start, so Windows picks up this one from the game fo
 - **UnlearnedMarker** adds the symbol when a list asks for an item's name. It decides which items count with the enchanting table's own functions. Nothing is written to the item or your save.
 - **SkipLogos** empties the setting with the video's name, in memory. The game itself skips the video then.
 - **LeftHandKey** takes the spell off and puts it on again with the functions behind the script commands `UnequipSpell` and `EquipSpell`, and weapons with those of the favorites menu.
+- **ContainerPreview** adds lines to the text under the crosshair, which the game makes once when you look at something. Random loot is decided when a place loads, so it can be read before you open anything. The list only reads: improved items without a stored name show their plain name, because asking the game for the full one would store it.
+- **WerewolfRest** changes four bytes in the two scripts that turn werewolves away (`PlayerSleepQuestScript` and, for Survival Mode, `Survival_NeedExhaustion`) while the game reads them into memory. The files and your save stay as they are.
 
 The code is found by pattern rather than fixed addresses. A feature that does not find exactly what it expects, for example after a game update, switches itself off and leaves the others running.
 
@@ -135,7 +141,8 @@ Tests:
 # Also: sprintjump_test, containermarker_test, storeall_test, storeallhint_test, horsewhistle_test,
 # underwatercombat_test, bookmarker_test, mousefix_test, forgeupgrade_test, volumekeys_test,
 # calmhorse_test, horsecantdie_test, fasterintro_test, chopwood_test, tworings_test, fastwait_test,
-# memoryfix_test, mouselook_test, stuckbuttons_test, unlearned_test, skiplogos_test, lefthand_test, together_test
+# memoryfix_test, mouselook_test, stuckbuttons_test, unlearned_test, skiplogos_test, lefthand_test,
+# preview_test, werewolfrest_test, together_test
 .\build\fps_test.exe "<path to>\SkyrimSE.exe"
 
 # Runs a small stand-in game with and without the DLL. Parts: names, web, settings
@@ -144,6 +151,6 @@ powershell -ExecutionPolicy Bypass -File test\live_test.ps1 -Part names
 
 ## Credits
 
-The code was written with AI (Claude) and play-tested by jawsawn. BookMarker, MouseFix, ForgeUpgrade, VolumeKeys, CalmHorse, HorseCantDie, FasterIntro, ChopWood, TwoRings, FastWait, MemoryFix, MouseLookFix, StuckMouseFix, UnlearnedMarker, SkipLogos and LeftHandKey are new and have had little play-testing so far. They were tested by running the game's own code outside the game.
+The code was written with AI (Claude) and play-tested by jawsawn. BookMarker, MouseFix, ForgeUpgrade, VolumeKeys, CalmHorse, HorseCantDie, FasterIntro, ChopWood, TwoRings, FastWait, MemoryFix, MouseLookFix, StuckMouseFix, UnlearnedMarker, SkipLogos, LeftHandKey, ContainerPreview and WerewolfRest are new and have had little play-testing so far. They were tested by running the game's own code outside the game.
 
 This is an unofficial fan project, not affiliated with Bethesda.

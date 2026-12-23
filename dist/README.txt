@@ -1,4 +1,4 @@
-﻿SkyrimQoL 0.16 - twenty-two small improvements in one DLL, no SKSE needed
+﻿SkyrimQoL 0.18 - twenty-four small improvements in one DLL, no SKSE needed
 Checked against game version 1.7.104.0.
 
   FPS              frame rate up to 120 (or your own limit) with physics at the right speed
@@ -24,6 +24,8 @@ Checked against game version 1.7.104.0.
   SkipLogos        no logos at the start
   LeftHandKey      press G to put away what your left hand holds, so you can block with your weapon,
                    and again to take it back
+  ContainerPreview look at a container or a dead body to see up to six things in it
+  WerewolfRest     werewolves get Rested, Well Rested and the family bonuses from sleeping too
 
 INSTALL
   1. If you have the separate versions, delete them from the game folder first:
@@ -127,6 +129,14 @@ GOOD TO KNOW
   never changed. Your left hand stays empty, also after sheathing, until you press the key again.
   Shields, torches, scrolls and bound weapons stay. It does nothing while sitting, riding or in a menu.
   If you quit the game in between, equip the spell or weapon yourself next time.
+
+  ContainerPreview: most valuable first, counting the whole pile. "+ 3 more" means there are three more kinds.
+  Locked containers show nothing until you open the lock. Living people and ash piles show nothing either.
+  Looking never changes what you find. Mods that change the crosshair text have not been tested.
+
+  WerewolfRest: works the next time you sleep, also in Survival Mode. As for everyone, sleeping at home gives
+  Well Rested without a message, and the Lover Stone still replaces these bonuses. If another mod changes the
+  game's sleep script, that script is left alone and the log says so.
 
 REPORTING A BUG
   Send what happened, whether it still happens with that feature set to 0, and SkyrimQoL.log.
