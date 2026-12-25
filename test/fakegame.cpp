@@ -81,9 +81,9 @@ int main(int argc, char** argv) {
     WNDCLASSW wc = {};
     wc.lpfnWndProc = DefWindowProcW;
     wc.hInstance = GetModuleHandleW(nullptr);
-    wc.lpszClassName = L"SkyrimFPSTest";
+    wc.lpszClassName = L"SkyrimQoLTest";
     RegisterClassW(&wc);
-    HWND w = CreateWindowExW(WS_EX_NOACTIVATE | WS_EX_TOPMOST, wc.lpszClassName, L"SkyrimFPS test", WS_POPUP, 40, 40, 200, 120, nullptr, nullptr, wc.hInstance, nullptr);
+    HWND w = CreateWindowExW(WS_EX_NOACTIVATE | WS_EX_TOPMOST, wc.lpszClassName, L"SkyrimQoL test", WS_POPUP, 40, 40, 200, 120, nullptr, nullptr, wc.hInstance, nullptr);
     ShowWindow(w, SW_SHOWNOACTIVATE);
 
     IDirectInput8W* di = nullptr;

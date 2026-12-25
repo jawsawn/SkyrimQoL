@@ -46,13 +46,7 @@ BUG FIXES: straight up patches.
   SpeechStacks     Fixes stacks only giving Speech XP for one item when buying or selling
 
 INSTALL
-  1. If you have the separate versions, delete them from the game folder first:
-       SkyrimFPS         dinput8.dll, SkyrimFPS.ini
-       SprintJump        X3DAudio1_7.dll
-       ContainerMarker   d3dx9_42.dll
-       StoreAll          winhttp.dll, StoreAll.ini
-     Other mods can use the same file names, so only delete them if they came from these mods.
-  2. Copy hid.dll and SkyrimQoL.ini into the folder with SkyrimSE.exe.
+  Copy hid.dll and SkyrimQoL.ini into the folder with SkyrimSE.exe.
 
 SETTINGS
   Open SkyrimQoL.ini, change what you want and restart the game. 1 = on, 0 = off.

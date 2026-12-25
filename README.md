@@ -60,9 +60,8 @@ Made for game version **1.7.104.0** (Steam).
 
 ## Install
 
-1. If you use the separate [SkyrimFPS](https://github.com/jawsawn/SkyrimFPS) or [SprintJump](https://github.com/jawsawn/SprintJump), delete their files first.
-2. Copy [`hid.dll`](dist/hid.dll) and [`SkyrimQoL.ini`](dist/SkyrimQoL.ini) into the folder with `SkyrimSE.exe`.
-3. Start the game. `SkyrimQoL.log` shows up in the same folder and says `ACTIVE`, `OFF` or `DISABLED` for each feature.
+1. Copy [`hid.dll`](dist/hid.dll) and [`SkyrimQoL.ini`](dist/SkyrimQoL.ini) into the folder with `SkyrimSE.exe`.
+2. Start the game. `SkyrimQoL.log` shows up in the same folder and says `ACTIVE`, `OFF` or `DISABLED` for each feature.
 
 To uninstall, take your items out of your horse, then delete `hid.dll`, `SkyrimQoL.ini` and `SkyrimQoL.log`.
 
