@@ -1,4 +1,4 @@
-// Maps the real SkyrimSE.exe (without starting it) and installs all twenty-seven features into it in the same
+// Maps the real SkyrimSE.exe (without starting it) and installs all thirty-three features into it in the same
 // order as the DLL. Then does it again, as if a second mod had made the same changes first.
 #include "../src/fps.h"
 #include "../src/sprintjump.h"
@@ -29,6 +29,12 @@
 #include "../src/lootall.h"
 #include "../src/horsestorage.h"
 #include "../src/rednamefix.h"
+#include "../src/cheapertraining.h"
+#include "../src/drainfix.h"
+#include "../src/effecttimer.h"
+#include "../src/speechstacks.h"
+#include "../src/plantregrowth.h"
+#include "../src/powercooldowns.h"
 
 int wmain(int argc, wchar_t** argv) {
     if (argc < 2) return puts("usage: together_test <SkyrimSE.exe>"), 2;
@@ -89,9 +95,20 @@ int wmain(int argc, wchar_t** argv) {
     check(!horsestorage::FindGame(base) && horsestorage::Install(base), "horse storage");
     CallHook red;
     check(!rednamefix::FindGame(base, red) && rednamefix::Install(red), "red name fix");
-    check(player::g_count == 8, "eight of them are called on every player update");
+    uint8_t* price = cheapertraining::FindGame(base);
+    check(price && cheapertraining::Install(price), "cheaper training");
+    check(!drainfix::FindGame(base) && player::OnUpdate(base, &drainfix::OnUpdate), "vampire drain fix");
+    uint8_t* timer = effecttimer::FindGame(base);
+    check(timer && effecttimer::Install(timer), "effect timer fix");
+    speechstacks::Places trade;
+    check(!speechstacks::FindGame(base, trade) && speechstacks::Install(trade), "speech stacks");
+    CallHook grow;
+    check(!plantregrowth::FindGame(base, grow) && plantregrowth::Install(grow), "plant regrowth");
+    uint8_t* powers = powercooldowns::FindGame(base);
+    check(powers && powercooldowns::Install(powers), "power cooldowns");
+    check(player::g_count == 9, "nine of them are called on every player update");
     check(fps::ResolveGame(base) && fps::InstallPhysicsHook(), "frame rate");
-    printf("        all twenty-seven took %llu ms\n", GetTickCount64() - t);
+    printf("        all thirty-three took %llu ms\n", GetTickCount64() - t);
 
     puts("Second time: every feature that changes code must refuse");
     check(!sprintjump::RemoveSprintChecks(base), "sprint jump");
@@ -119,6 +136,11 @@ int wmain(int argc, wchar_t** argv) {
     check(!werewolfrest::FindGame(base), "werewolf rest");
     check(lootall::FindGame(base, ask) != nullptr, "loot all");
     check(rednamefix::FindGame(base, red) != nullptr, "red name fix");
+    check(!cheapertraining::FindGame(base), "cheaper training");
+    check(!effecttimer::FindGame(base), "effect timer fix");
+    check(speechstacks::FindGame(base, trade) != nullptr, "speech stacks");
+    check(plantregrowth::FindGame(base, grow) != nullptr, "plant regrowth");
+    check(!powercooldowns::FindGame(base), "power cooldowns");
     check(!fps::ResolveGame(base), "frame rate");
     printf("%s\n", failures ? "FAILED" : "PASSED");
     return failures != 0;

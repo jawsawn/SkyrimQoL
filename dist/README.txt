@@ -1,4 +1,4 @@
-﻿SkyrimQoL 0.24 - twenty-seven small improvements in one DLL, no SKSE needed
+﻿SkyrimQoL 0.27 - thirty-three small improvements in one DLL, no SKSE needed
 Checked against game version 1.7.104.0.
 
   FPS              frame rate up to 120 (or your own limit) with physics at the right speed
@@ -29,6 +29,12 @@ Checked against game version 1.7.104.0.
   LootAll          hold Shift and press the use button to empty a container or dead body without opening it
   HorseStorage     hold Shift and press the use button on your horse to open its inventory
   RedNameFix       names in a container are red only where taking the item is stealing
+  CheaperTraining  trainers cost 10 gold for each level of the skill, so 800 at level 80 instead of 4050
+  VampireDrainFix  the Vampire Lord's drain does its full damage with Serana along
+  EffectTimerFix   lasting effects like perks and standing stones keep reacting after long play
+  SpeechStacks     trading trains Speech for every item of a stack, enchantments included
+  PlantRegrowth    plants that have grown back stay that way after loading
+  PowerCooldowns   the waiting time of every used power is saved, not only of the last one
 
 INSTALL
   1. If you have the separate versions, delete them from the game folder first:
@@ -42,7 +48,7 @@ INSTALL
 SETTINGS
   Open SkyrimQoL.ini. Each feature can be set to 1 (on) or 0 (off). The FPS limit, the symbols
   for containers, books and enchanted items, the keys for StoreAll, HorseWhistle and LeftHandKey, the speed of FasterIntro and
-  FastWait, the chance and amount of ChopWood are there too. Restart the game after a change.
+  FastWait, the chance and amount of ChopWood, the price of CheaperTraining are there too. Restart the game after a change.
 
 IF ANOTHER MOD ALREADY HAS A hid.dll
   Rename this one to winhttp.dll or dinput8.dll. It works the same under all three names, and no
@@ -164,6 +170,24 @@ GOOD TO KNOW
   above a small price in red, although taking it is no crime. In containers that say "Steal from" and while
   pickpocketing, names are red as before. So are things in a free container that belong to someone else.
   It only changes the colour, never what counts as stealing, and only in the container window.
+
+  CheaperTraining: above level 50 the original game takes three times as much, and above 75 five times. Here
+  the same rule counts for every level. How high a trainer can train you and the five trainings for each
+  level of your character stay as they are.
+
+  VampireDrainFix: the drain has a small part that heals you and a big one that only does damage. In the original
+  game the big one is switched off for everybody while Serana follows you. Now it is only off for your followers,
+  whoever they are. Without the fix, the blast hurts other followers when Serana is not there. Vampiric Drain in
+  your normal form and all other spells never had this problem and are not changed.
+
+  EffectTimerFix: lasting effects ask once a second whether their conditions are met, for example whether you still
+  wear four pieces of the same armor. The game stops asking when an effect is about 73 hours old at 120 FPS, or 146 at
+  60. The fix also works for saves where this has already happened.
+
+  SpeechStacks: the experience is the value shown in the menu times the number. Selling big stacks trains Speech
+  much faster than before, so switch it off if that is too much for you.
+
+  PlantRegrowth: a plant that your save file already remembers as picked stays bare until it grows back once more.
 
 REPORTING A BUG
   Send what happened, whether it still happens with that feature set to 0, and SkyrimQoL.log.

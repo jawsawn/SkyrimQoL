@@ -33,12 +33,25 @@ template <class F> void ForEachSection(uint8_t* base, DWORD flags, F f) {
 }
 
 inline uint8_t* FindCode(uint8_t* base, const char* text) {  // null unless there is exactly one match
+    constexpr DWORD kCode = IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_CNT_CODE;
+    static std::vector<uint32_t> common;  // how often the game's code has each byte
+    if (common.empty()) {
+        common.resize(256);
+        ForEachSection(base, kCode, [&](uint8_t* p, size_t size) { for (size_t i = 0; i < size; ++i) ++common[p[i]]; });
+    }
     const Pattern pat(text);
+    const size_t length = pat.bytes.size();
+    size_t rare = length;  // look for the rarest byte of the pattern first, which is much faster
+    for (size_t i = 0; i < length; ++i)
+        if (pat.bytes[i] >= 0 && (rare == length || common[pat.bytes[i]] < common[pat.bytes[rare]])) rare = i;
+    if (rare == length) return nullptr;
     uint8_t* hit = nullptr;
     int matches = 0;
-    ForEachSection(base, IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_CNT_CODE, [&](uint8_t* p, size_t size) {
-        for (uint8_t* end = p + size - pat.bytes.size(); size > pat.bytes.size() && p <= end; ++p)
-            if (pat.Matches(p)) { hit = p; ++matches; }
+    ForEachSection(base, kCode, [&](uint8_t* p, size_t size) {
+        if (size < length) return;
+        uint8_t* const end = p + size - length + rare + 1;
+        for (uint8_t* at = p + rare; at < end && (at = static_cast<uint8_t*>(memchr(at, pat.bytes[rare], end - at))) != nullptr; ++at)
+            if (pat.Matches(at - rare)) { hit = at - rare; ++matches; }
     });
     return matches == 1 ? hit : nullptr;
 }

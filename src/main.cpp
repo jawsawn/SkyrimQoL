@@ -1,4 +1,4 @@
-// SkyrimQoL - twenty-five small improvements for Skyrim Special/Anniversary Edition in one DLL, no SKSE needed.
+// SkyrimQoL - thirty-three small improvements for Skyrim Special/Anniversary Edition in one DLL, no SKSE needed.
 // Each feature has its own header and can be switched off in SkyrimQoL.ini.
 //
 // Ships as hid.dll in the game folder, and works the same if renamed to winhttp.dll or dinput8.dll.
@@ -41,8 +41,14 @@
 #include "lootall.h"
 #include "horsestorage.h"
 #include "rednamefix.h"
+#include "cheapertraining.h"
+#include "drainfix.h"
+#include "effecttimer.h"
+#include "speechstacks.h"
+#include "plantregrowth.h"
+#include "powercooldowns.h"
 
-#define SKYRIMQOL_VERSION "0.24"
+#define SKYRIMQOL_VERSION "0.27"
 
 namespace {
 
@@ -88,6 +94,12 @@ HRESULT WINAPI HookCreate(IDXGIAdapter* adapter, D3D_DRIVER_TYPE type, HMODULE s
         if (Enabled(L"LootAll", lootall::Log)) lootall::Start(base);
         if (Enabled(L"HorseStorage", horsestorage::Log)) horsestorage::Start(base);
         if (Enabled(L"RedNameFix", rednamefix::Log)) rednamefix::Start(base);
+        if (Enabled(L"CheaperTraining", cheapertraining::Log)) cheapertraining::Start(base);
+        if (Enabled(L"VampireDrainFix", drainfix::Log)) drainfix::Start(base);
+        if (Enabled(L"EffectTimerFix", effecttimer::Log)) effecttimer::Start(base);
+        if (Enabled(L"SpeechStacks", speechstacks::Log)) speechstacks::Start(base);
+        if (Enabled(L"PlantRegrowth", plantregrowth::Log)) plantregrowth::Start(base);
+        if (Enabled(L"PowerCooldowns", powercooldowns::Log)) powercooldowns::Start(base);
     }
     fps::BeforeSwapChain(desc);
     const HRESULT hr = g_origCreate(adapter, type, software, flags, levels, numLevels, sdk, desc, chain, device, level, context);

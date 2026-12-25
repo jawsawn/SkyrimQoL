@@ -1,6 +1,6 @@
 # SkyrimQoL
 
-Twenty-six small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
+Thirty-three small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and each feature can be switched off.
 
 | Feature | What it does |
 |---|---|
@@ -31,6 +31,12 @@ Twenty-six small improvements for Skyrim Special/Anniversary Edition in a single
 | **LootAll** | Hold `Shift` and press the use button to empty a container or dead body without opening it |
 | **HorseStorage** | Hold `Shift` and press the use button on your horse to open its inventory |
 | **RedNameFix** | Names in a container are red only where taking the item is stealing |
+| **CheaperTraining** | Trainers cost 10 gold for each level of the skill, so 800 at level 80 instead of 4050 |
+| **VampireDrainFix** | The Vampire Lord's drain does its full damage with Serana along |
+| **EffectTimerFix** | Lasting effects like perks and standing stones keep reacting, however long you play |
+| **SpeechStacks** | Trading trains Speech for every item of a stack, enchantments included |
+| **PlantRegrowth** | Plants that have grown back stay that way after saving and loading |
+| **PowerCooldowns** | The waiting time of every power you used is saved, not only of the last one |
 
 Made for game version **1.7.104.0** (Steam).
 
@@ -48,7 +54,7 @@ Edit `SkyrimQoL.ini` and restart the game.
 
 | Setting | Default | Meaning |
 |---|---|---|
-| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat`, `BookMarker`, `MouseFix`, `ForgeUpgrade`, `VolumeKeys`, `CalmHorse`, `HorseCantDie`, `FasterIntro`, `ChopWood`, `TwoRings`, `FastWait`, `MemoryFix`, `MouseLookFix`, `StuckMouseFix`, `UnlearnedMarker`, `SkipLogos`, `LeftHandKey`, `ContainerPreview`, `WerewolfRest`, `LootAll`, `HorseStorage`, `RedNameFix` | `1` | `1` on, `0` off. `SkipLogos` is `0` by default |
+| `[Features]` `FPS`, `SprintJump`, `ContainerMarker`, `StoreAll`, `HorseWhistle`, `UnderwaterCombat`, `BookMarker`, `MouseFix`, `ForgeUpgrade`, `VolumeKeys`, `CalmHorse`, `HorseCantDie`, `FasterIntro`, `ChopWood`, `TwoRings`, `FastWait`, `MemoryFix`, `MouseLookFix`, `StuckMouseFix`, `UnlearnedMarker`, `SkipLogos`, `LeftHandKey`, `ContainerPreview`, `WerewolfRest`, `LootAll`, `HorseStorage`, `RedNameFix`, `CheaperTraining`, `VampireDrainFix`, `EffectTimerFix`, `SpeechStacks`, `PlantRegrowth`, `PowerCooldowns` | `1` | `1` on, `0` off. `SkipLogos` is `0` by default |
 | `[FPS]` `FPSLimit` | `120` | Maximum frame rate, `0` for no limit (not recommended) |
 | `[FPS]` `VSync` | `0` | `1` keeps the game's own VSync setting |
 | `[ContainerMarker]` `Symbol` | `dot` | `dot` •, `coin` ¤, `dagger` †, `doubledagger` ‡, `section` §, `arrows` », `ring` °, `cross` ×, `plus` +, `star` *, or up to three ordinary characters. Also `diamond`, `eye`, `magestar`, `dragon` and `daedric` from Skyrim's own symbol fonts |
@@ -63,6 +69,8 @@ Edit `SkyrimQoL.ini` and restart the game.
 | `[ChopWood]` `Chance` | `33` | Chance to get firewood for each hit in percent, `1` to `100` |
 | `[ChopWood]` `Amount` | `1` | How much firewood you get then, `1` to `100` |
 | `[ContainerPreview]` `Background` | `50` | How dark the background behind the list is in percent. `0` means none, with a dot before each item instead |
+| `[CheaperTraining]` `GoldPerLevel` | `10` | Gold for each level you have in the skill, `0` to `100` |
+| `[CheaperTraining]` `ExtraGold` | `0` | Gold added once to every price, `0` to `1000` |
 | `[FastWait]` `Speed` | `500` | Speed of waiting and sleeping in percent, `100` (normal) to `2000` |
 
 ## Other mods
@@ -97,6 +105,12 @@ Edit `SkyrimQoL.ini` and restart the game.
 - WerewolfRest works the next time you sleep, also in Survival Mode. As for everyone, sleeping at home gives Well Rested without a message, and the Lover Stone still replaces these bonuses. If another mod changes the game's sleep script, that script is left alone and the log says so.
 - With HorseStorage the prompt says "Store" instead of "Ride" while you hold `Shift`. Each horse has its own inventory. The game empties the inventory of most horses when you have not been where they are for some days. This feature prevents that, so **take your things out before you switch it off or remove the DLL**. A horse that dies loses them for good once its body is gone: take them from the body, or keep HorseCantDie on. Horses that belong to someone else ("Steal") and summoned horses have no storage. The `V` key of StoreAll does not work there. Mods that change horses have not been tested.
 - RedNameFix is for containers of people you are on good terms with. There the original game shows everything above a small price in red, although taking it is no crime. In containers that say "Steal from" and while pickpocketing, names are red as before. So are things in a free container that belong to someone else. It only changes the colour, never what counts as stealing, and only in the container window, not for items lying in the world.
+- CheaperTraining changes only the price. How high a trainer can train you and the five trainings for each level of your character stay as they are. The price is the one from Oblivion. The idea comes from [Altered Training Costs](https://www.nexusmods.com/skyrimspecialedition/mods/119309) by A18718, which adds 10 gold to it.
+- VampireDrainFix is for the Vampire Lord's drain. It has a small part that heals you and a big one that only does damage. In the original game the big one is switched off for everybody while Serana follows you, which leaves 25 of 175 damage at level 41 and above. Now it is only off for your followers, whoever they are. Vampiric Drain in your normal form and all other spells never had this problem and are not changed.
+- EffectTimerFix: lasting effects ask once a second whether their conditions are met, for example whether you still wear four pieces of the same armor. The game stops asking when an effect is about 73 hours old at 120 FPS, or 146 at 60. The fix also works for saves where this has already happened.
+- SpeechStacks gives the value shown in the menu times the number as experience, for buying and selling. Selling big stacks trains Speech much faster than before.
+- PlantRegrowth: a plant that your save file already remembers as picked stays bare until it grows back once more.
+- These four bugs are also fixed by [Bug Fixes SSE](https://www.nexusmods.com/skyrimspecialedition/mods/33261) by meh321 and [Scrambled Bugs](https://www.nexusmods.com/skyrimspecialedition/mods/43532) by Magicockerel, whose descriptions gave the idea. Both need SKSE. No code was taken from them.
 - While you hold `Shift`, the prompt says "Take All" instead of "Search" wherever LootAll works. It takes the same things as the window's Take All button, and says how much it was. Locked containers start lockpicking as usual. Where it says "Steal from" the normal window opens, so nothing is ever stolen by accident. Pickpocketing and followers open normally too. Dead bodies are emptied including their clothes. Your own storage counts as a container like any other. It is always `Shift`, also if you changed the key for running. Mods that replace looting have not been tested.
 
 ## How it works
@@ -129,6 +143,12 @@ The game loads `hid.dll` at start, so Windows picks up this one from the game fo
 - **WerewolfRest** changes four bytes in the two scripts that turn werewolves away (`PlayerSleepQuestScript` and, for Survival Mode, `Survival_NeedExhaustion`) while the game reads them into memory. The files and your save stay as they are.
 - **HorseStorage** opens the window that the script command `OpenInventory` uses for trading, from the horse's own "use" function, and answers "no" so that you do not get on. When the game puts living horses back to how they were, it asks for that without the part that empties the inventory. The same goes for your horse when you enter a place for the first time.
 - **RedNameFix** answers "you" when the list of a container asks who owns an item without an owner of its own, but only in a window in which the game counts nothing as stolen. The game decides that once for the whole container, but compares the price of each item when it picks the colour.
+- **CheaperTraining** replaces the one function that works out the price, which the training menu uses both to show it and to take the gold.
+- **VampireDrainFix** changes the condition on that part of the five drain spells, in memory, from "Serana is not following" to "the target is not a follower". The game itself uses the second one for the Bloodskal Blade.
+- **EffectTimerFix** replaces the code that notices a new second from the effect's age. The age is a 32-bit number that stops growing when a frame is too short to change it. Effects older than 4.5 hours get their own count instead.
+- **SpeechStacks** replaces the value of one item in the two places of the trading function that give experience.
+- **PlantRegrowth** steps in where a plant grows back. The game takes away its "picked" mark but leaves the note for the save file, so the note is removed as well.
+- **PowerCooldowns** changes two bytes in the loop that saves the list of used powers. It went through the list but wrote the first power each time.
 - **LootAll** steps in where the game is about to ask for the container window. Locks, keys, traps, scripts and the question of who owns it have been dealt with by then. It goes through the same list the window would show and moves each item with the function behind Take All, then closes the lid.
 
 The code is found by pattern rather than fixed addresses. A feature that does not find exactly what it expects, for example after a game update, switches itself off and leaves the others running.
@@ -154,7 +174,7 @@ Tests:
 # calmhorse_test, horsecantdie_test, fasterintro_test, chopwood_test, tworings_test, fastwait_test,
 # memoryfix_test, mouselook_test, stuckbuttons_test, unlearned_test, skiplogos_test, lefthand_test,
 # preview_test, werewolfrest_test, lootall_test, horsestorage_test, rednamefix_test,
-# together_test
+# cheapertraining_test, drainfix_test, effecttimer_test, speechstacks_test, plantregrowth_test, powercooldowns_test, together_test
 .\build\fps_test.exe "<path to>\SkyrimSE.exe"
 
 # Runs a small stand-in game with and without the DLL. Parts: names, web, settings
@@ -163,6 +183,6 @@ powershell -ExecutionPolicy Bypass -File test\live_test.ps1 -Part names
 
 ## Credits
 
-The code was written with AI (Claude) and play-tested by jawsawn. BookMarker, MouseFix, ForgeUpgrade, VolumeKeys, CalmHorse, HorseCantDie, FasterIntro, ChopWood, TwoRings, FastWait, MemoryFix, MouseLookFix, StuckMouseFix, UnlearnedMarker, SkipLogos, LeftHandKey, ContainerPreview, WerewolfRest, LootAll, HorseStorage and RedNameFix are new and have had little play-testing so far. They were tested by running the game's own code outside the game.
+The code was written with AI (Claude) and play-tested by jawsawn. BookMarker, MouseFix, ForgeUpgrade, VolumeKeys, CalmHorse, HorseCantDie, FasterIntro, ChopWood, TwoRings, FastWait, MemoryFix, MouseLookFix, StuckMouseFix, UnlearnedMarker, SkipLogos, LeftHandKey, ContainerPreview, WerewolfRest, LootAll, HorseStorage, RedNameFix, CheaperTraining, VampireDrainFix, EffectTimerFix, SpeechStacks, PlantRegrowth and PowerCooldowns are new and have had little play-testing so far. They were tested by running the game's own code outside the game.
 
 This is an unofficial fan project, not affiliated with Bethesda.
