@@ -1,4 +1,4 @@
-﻿SkyrimQoL 0.31 - 34 small improvements in one DLL, no SKSE needed
+﻿SkyrimQoL 0.32 - 34 small improvements in one DLL, no SKSE needed
 Made for game version 1.7.104.0 (Steam).
 
 ESSENTIALS: FPS uncap, information, intro skip etc. Quite balanced.
@@ -55,6 +55,7 @@ SETTINGS
 
 DID IT LOAD?
   SkyrimQoL.log shows up in the game folder and says ACTIVE, OFF or DISABLED for each feature.
+  It never records your keys or clicks.
   DISABLED means it didn't recognize the game code and left it alone. The rest keep working.
 
 OTHER MODS
@@ -181,7 +182,7 @@ GOOD TO KNOW
 
   StuckKeyFix: Without it, the game can think you're still holding Alt after you switch windows, and
   it ignores Tab until you press Alt again. After switching windows you always run again, even if
-  Caps Lock had you walking. The log says which keys it had to release.
+  Caps Lock had you walking.
 
   MouseLookFix: Affects third person, horses and dragons, not first person. Up/down will feel a lot
   faster than you're used to, about 3x at 120 FPS.

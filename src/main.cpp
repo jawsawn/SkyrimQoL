@@ -49,7 +49,7 @@
 #include "plantregrowth.h"
 #include "powercooldowns.h"
 
-#define SKYRIMQOL_VERSION "0.31"
+#define SKYRIMQOL_VERSION "0.32"
 
 namespace {
 

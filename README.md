@@ -62,7 +62,7 @@ Made for game version **1.7.104.0** (Steam).
 ## Install
 
 1. Copy [`hid.dll`](dist/hid.dll) and [`SkyrimQoL.ini`](dist/SkyrimQoL.ini) into the folder with `SkyrimSE.exe`.
-2. Start the game. `SkyrimQoL.log` shows up in the same folder and says `ACTIVE`, `OFF` or `DISABLED` for each feature.
+2. Start the game. `SkyrimQoL.log` shows up in the same folder and says `ACTIVE`, `OFF` or `DISABLED` for each feature. It never records your keys or clicks.
 
 To uninstall, take your items out of your horse, then delete `hid.dll`, `SkyrimQoL.ini` and `SkyrimQoL.log`.
 
@@ -122,7 +122,7 @@ Edit `SkyrimQoL.ini` and restart the game. `1` turns a feature on and `0` turns 
 - **VampireDrainFix:** Most of the drain's damage gets turned off for everyone while Serana follows you, which leaves 25 of 175 damage at level 41 and up. Now it's only turned off for your followers, so it can't hurt them, even when Serana isn't there. Vampiric Drain in normal form and all other spells never had this bug.
 - **MemoryFix:** This bug is only in game versions 1.7.99 and 1.7.104. On other versions the log says `DISABLED`.
 - **MouseFix:** Only works when the cursor is on a line. If you click next to the list, the highlighted line still gets picked, like in the original game. Does nothing on a controller.
-- **StuckKeyFix:** Without it, the game can think you're still holding Alt after you switch windows, and it ignores Tab until you press Alt again. After switching windows you always run again, even if Caps Lock had you walking. The log says which keys it had to release.
+- **StuckKeyFix:** Without it, the game can think you're still holding Alt after you switch windows, and it ignores Tab until you press Alt again. After switching windows you always run again, even if Caps Lock had you walking.
 - **MouseLookFix:** Affects third person, horses and dragons, not first person. Up/down will feel a lot faster than you're used to, about 3x at 120 FPS.
 - **RedNameFix:** When someone likes you, you can take things from their containers, but the game still shows anything above a small price in red. This fixes the color there. Names stay red in containers that say Steal from, while pickpocketing, and for items that belong to someone else. It only changes the color, never what counts as stealing, and only in the container window.
 - **EffectTimerFix:** Lasting effects check their conditions every second, like if you're still wearing 4 pieces of an armor set. The game stops checking when an effect is about 73 hours old at 120 FPS, or 146 at 60. Saves that already have this bug get fixed too.

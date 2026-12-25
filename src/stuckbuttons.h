@@ -42,8 +42,6 @@ void AfterEvent(void* movie, uint32_t* any) {
     menuevents::Send(waiting.movie, reinterpret_cast<uint32_t*>(&event));
     MouseEvent back = { kMouseMove, waiting.x, waiting.y, 0, 0, event.mouse };  // the cursor is not really outside
     menuevents::Send(waiting.movie, reinterpret_cast<uint32_t*>(&back));
-    static int logged = 0;
-    if (logged < 100 && ++logged) Log("Let go of mouse button %u in the menu underneath", event.button);
 }
 
 bool FindGame(uint8_t* base, uint8_t*& place) {

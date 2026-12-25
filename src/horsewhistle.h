@@ -250,7 +250,7 @@ void __fastcall OnUpdate(void* actor) {
     last = GetTickCount64();
     if (const char* text = CallHorse(actor)) {
         g_game.notify(text, nullptr, true);
-        Log("Key pressed: %s", text);
+        Log("Called the horse: %s", text);
     }
 }
 

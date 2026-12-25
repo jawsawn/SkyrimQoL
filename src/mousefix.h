@@ -49,9 +49,6 @@ void SelectUnderCursor(void* movie) {
         const MenuValue args[] = { Number(row.number()), Number(0) };  // 0: chosen with the mouse
         const MenuValue& list = parent.value();
         g_callObject(list.iface, list.object, nullptr, "doSetSelectedIndex", args, 2, true);
-        static int logged = 0;
-        if (logged < 100 && ++logged) Log("Click corrected: row %d was highlighted, the cursor was on row %d",
-            static_cast<int>(highlighted.number()), static_cast<int>(row.number()));
         return;
     }
 }

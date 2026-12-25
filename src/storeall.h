@@ -47,13 +47,13 @@ uint32_t OpenTab(const MenuValue& itemsList) {
 // ---------------------------------------------------------------- storing
 
 void StoreOpenTab(void* menu) {
-    if (*g_game.containerMode != 0) return Log("Key pressed: ignored, this is not a normal container");
+    if (*g_game.containerMode != 0) return;
     void* list = At<void*>(menu, kMenuItemList);
     if (!list || At<uint8_t>(list, kListUpdating)) return;
     const auto& itemsList = At<MenuValue>(list, kListObject);
     if (ScriptValue(itemsList, "bDisableInput").boolean()) return;  // the amount slider is open
     const uint32_t tab = OpenTab(itemsList);
-    if (!tab) return Log("Key pressed: ignored, open one of your own item tabs first");
+    if (!tab) return;
 
     void** items = At<void**>(list, kListItems);
     const uint32_t total = At<uint32_t>(list, kListCount);

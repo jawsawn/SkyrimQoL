@@ -41,20 +41,10 @@ const bool* g_runByDefault = nullptr;
 void** g_runKey = nullptr;  // the function table of what handles the Run key
 int g_settle = 0;           // frames until everyone has heard about the keys
 
-void Note(int key, const char* why) {
-    static int logged = 0;
-    if (logged >= 100) return;
-    ++logged;
-    char name[64] = "";
-    GetKeyNameTextA((key & 0x7F) << 16 | (key & 0x80) << 17, name, sizeof(name));
-    Log("Let go of %s (key %d): %s", name, key, why);
-}
-
-void LetGo(void* keyboard, int key, const char* why) {
+void LetGo(void* keyboard, int key) {
     At<uint8_t>(keyboard, kNow + key) = 0;
     g_keys[key] = {};
     g_tell(keyboard, key, 0.0f, true, false);
-    Note(key, why);
 }
 
 void SetRunning() {
@@ -63,11 +53,7 @@ void SetRunning() {
     bool held = false;
     for (size_t at = kHandlers; at < kHandlersEnd; at += sizeof(void*))
         if (void* handler = At<void*>(controls, at)) if (At<void**>(handler, 0) == g_runKey) held = At<bool>(handler, kHeld);
-    const bool running = *g_runByDefault != held;
-    if (At<bool>(controls, kRunning) == running) return;
-    At<bool>(controls, kRunning) = running;
-    static int logged = 0;
-    if (++logged <= 50) Log("Back to %s after you switched windows", running ? "running" : "walking");
+    At<bool>(controls, kRunning) = *g_runByDefault != held;
 }
 
 bool WindowsSaysUp(const uint8_t* now, int key) {  // only if it said "down" before, so an unknown key is left alone
@@ -96,17 +82,16 @@ void Check(void* keyboard, bool have, bool known, const uint8_t* state) {
             k = {};
             if (!now[key]) {
                 g_tell(keyboard, key, 0.0f, true, false);
-                Note(key, "you switched windows");
                 continue;
             }
         }
         if (!now[key]) { k = {}; continue; }
-        if (!have) { LetGo(keyboard, key, "the game lost the keyboard"); continue; }
+        if (!have) { LetGo(keyboard, key); continue; }
         const bool up = known && !(state[key] & 0x80), alsoUp = !up && WindowsSaysUp(now, key);
         if (!up && !alsoUp) { k.upSince = 0; continue; }
         const ULONGLONG time = g_clock();
         if (!k.upSince) k.upSince = time;
-        else if (time - k.upSince >= (up ? kPatience : kMorePatience)) LetGo(keyboard, key, "it is not pressed any more");
+        else if (time - k.upSince >= (up ? kPatience : kMorePatience)) LetGo(keyboard, key);
     }
 }
 
