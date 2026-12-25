@@ -44,6 +44,7 @@ $steps = @(
     "$cl test\speechstacks_test.cpp /Fe:build\speechstacks_test.exe /link user32.lib version.lib",
     "$cl test\plantregrowth_test.cpp /Fe:build\plantregrowth_test.exe /link user32.lib version.lib",
     "$cl test\powercooldowns_test.cpp /Fe:build\powercooldowns_test.exe /link user32.lib version.lib",
+    "$cl test\settings_test.cpp /Fe:build\settings_test.exe /link user32.lib version.lib",
     "$cl test\together_test.cpp /Fe:build\together_test.exe /link user32.lib version.lib",
     "$cl test\fakegame.cpp build\fakegame_asm.obj /Fe:build\live\game.exe /link hid.lib setupapi.lib dinput8.lib d3d11.lib dxguid.lib user32.lib",
     "$cl test\fakeweb.cpp /Fe:build\live\web.exe /link winhttp.lib"

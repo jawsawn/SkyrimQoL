@@ -42,9 +42,31 @@ inline bool SiblingPath(const wchar_t* name, wchar_t (&out)[MAX_PATH]) {
     return wcslen(out) + wcslen(name) < MAX_PATH && wcscat_s(out, name) == 0;
 }
 
-inline int SettingInt(const wchar_t* section, const wchar_t* key, int fallback) {
+// Every setting is in [Features]. A feature's own settings are below its switch and start with its name, such as
+// ChopWoodChance. Up to version 0.27 they had sections of their own, such as [ChopWood] Chance, which still work.
+struct SettingName {
+    wchar_t text[64];
+    SettingName(const wchar_t* feature, const wchar_t* key) {
+        const size_t length = wcslen(feature);
+        const bool complete = wcscmp(feature, L"Features") == 0 || wcsncmp(key, feature, length) == 0;      // FPS, FPSLimit
+        const bool twice = length >= wcslen(key) && wcscmp(feature + length - wcslen(key), key) == 0;       // LeftHandKey, Key
+        _snwprintf_s(text, _TRUNCATE, L"%ls%ls", complete ? L"" : feature, twice ? L"Letter" : key);
+    }
+};
+
+inline int SettingInt(const wchar_t* feature, const wchar_t* key, int fallback) {
     wchar_t ini[MAX_PATH];
-    return SiblingPath(L"SkyrimQoL.ini", ini) ? static_cast<int>(GetPrivateProfileIntW(section, key, fallback, ini)) : fallback;
+    if (!SiblingPath(L"SkyrimQoL.ini", ini)) return fallback;
+    fallback = static_cast<int>(GetPrivateProfileIntW(feature, key, fallback, ini));
+    return static_cast<int>(GetPrivateProfileIntW(L"Features", SettingName(feature, key).text, fallback, ini));
+}
+
+inline void SettingText(const wchar_t* feature, const wchar_t* key, const wchar_t* fallback, wchar_t* value, DWORD size) {
+    wchar_t ini[MAX_PATH], old[64];
+    wcsncpy_s(value, size, fallback, _TRUNCATE);
+    if (!SiblingPath(L"SkyrimQoL.ini", ini)) return;
+    GetPrivateProfileStringW(feature, key, fallback, old, 64, ini);
+    GetPrivateProfileStringW(L"Features", SettingName(feature, key).text, old, value, size, ini);
 }
 
 inline uint8_t* RipTarget(uint8_t* disp32) {

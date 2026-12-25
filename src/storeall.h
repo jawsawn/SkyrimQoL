@@ -160,8 +160,8 @@ bool InstallHook() {
 }
 
 void ReadSettings() {
-    wchar_t path[MAX_PATH], key[16] = L"";
-    if (SiblingPath(L"SkyrimQoL.ini", path)) GetPrivateProfileStringW(L"StoreAll", L"Key", L"V", key, 16, path);
+    wchar_t key[16];
+    SettingText(L"StoreAll", L"Key", L"V", key, 16);
     const wchar_t c = towupper(key[0]);
     if (key[1] == 0 && ((c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9'))) g_key = c;
     else Log("Key must be one letter or digit, using V");

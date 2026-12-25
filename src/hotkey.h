@@ -35,8 +35,9 @@ inline const char* FindGame(uint8_t* base) {
 }
 
 inline int Read(const wchar_t* section, wchar_t standard, const Logger& log) {
-    wchar_t path[MAX_PATH], key[16] = { standard };
-    if (SiblingPath(L"SkyrimQoL.ini", path)) GetPrivateProfileStringW(section, L"Key", key, key, 16, path);
+    const wchar_t fallback[2] = { standard };
+    wchar_t key[16];
+    SettingText(section, L"Key", fallback, key, 16);
     const wchar_t c = towupper(key[0]);
     if (c && key[1] == 0 && ((c >= L'A' && c <= L'Z') || (c >= L'0' && c <= L'9'))) return c;
     log("Key must be one letter or digit, using %c", static_cast<char>(standard));

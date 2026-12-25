@@ -59,8 +59,8 @@ inline bool Make(const char* value, bool crosshair, char (&mark)[kSize]) {
 }
 
 inline void Read(const wchar_t* section, bool crosshair, char (&mark)[kSize], const Logger& log) {
-    wchar_t ini[MAX_PATH], value[64] = L"dot";
-    if (SiblingPath(L"SkyrimQoL.ini", ini)) GetPrivateProfileStringW(section, L"Symbol", L"dot", value, 64, ini);
+    wchar_t value[64];
+    SettingText(section, L"Symbol", L"dot", value, 64);
     char text[256] = "";
     WideCharToMultiByte(CP_UTF8, 0, value, -1, text, sizeof(text), nullptr, nullptr);
     if (Make(text, crosshair, mark)) return;
