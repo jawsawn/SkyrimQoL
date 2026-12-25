@@ -1,4 +1,4 @@
-﻿SkyrimQoL 0.28 - 33 small improvements in one DLL, no SKSE needed
+﻿SkyrimQoL 0.31 - 34 small improvements in one DLL, no SKSE needed
 Made for game version 1.7.104.0 (Steam).
 
 ESSENTIALS: FPS uncap, information, intro skip etc. Quite balanced.
@@ -37,6 +37,7 @@ BUG FIXES: straight up patches.
   MemoryFix        Fixes a memory leak that fills up VRAM over time
   MouseFix         Fixes clicks picking the wrong line in dialogue and item lists
   StuckMouseFix    Fixes clicks not registering after another menu opens
+  StuckKeyFix      Fixes Tab, Alt and other keys getting stuck after alt-tabbing or using an overlay
   MouseLookFix     Fixes slow up/down camera in third person at high FPS
   RedNameFix       Fixes item names showing red when taking them isn't stealing
   EffectTimerFix   Fixes perks, standing stones and other lasting effects breaking after 73+ hours
@@ -70,7 +71,8 @@ GOOD TO KNOW
   FPS: Turns itself off if SSE Display Tweaks is installed. If you use anything else that changes
   the frame rate limit, turn it off yourself.
 
-  VolumeKeys: The Windows key still doesn't work in game, same as before.
+  VolumeKeys: The Windows key still doesn't work in game, same as before. Caps Lock goes back to how
+  it was when you leave the game, so it doesn't stay on in other programs.
 
   FasterIntro: Nothing is skipped, everything just plays faster, so voices sound high-pitched. Music
   and cart sounds stay normal. Character creation runs at normal speed, and so does everything after
@@ -176,6 +178,10 @@ GOOD TO KNOW
 
   MouseFix: Only works when the cursor is on a line. If you click next to the list, the highlighted
   line still gets picked, like in the original game. Does nothing on a controller.
+
+  StuckKeyFix: Without it, the game can think you're still holding Alt after you switch windows, and
+  it ignores Tab until you press Alt again. After switching windows you always run again, even if
+  Caps Lock had you walking. The log says which keys it had to release.
 
   MouseLookFix: Affects third person, horses and dragons, not first person. Up/down will feel a lot
   faster than you're used to, about 3x at 120 FPS.

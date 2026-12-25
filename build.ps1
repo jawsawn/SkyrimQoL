@@ -30,6 +30,7 @@ $steps = @(
     "$cl test\memoryfix_test.cpp /Fe:build\memoryfix_test.exe /link user32.lib version.lib",
     "$cl test\mouselook_test.cpp /Fe:build\mouselook_test.exe /link user32.lib version.lib",
     "$cl test\stuckbuttons_test.cpp /Fe:build\stuckbuttons_test.exe /link user32.lib version.lib",
+    "$cl test\stuckkeys_test.cpp /Fe:build\stuckkeys_test.exe /link user32.lib version.lib dinput8.lib dxguid.lib",
     "$cl test\unlearned_test.cpp /Fe:build\unlearned_test.exe /link user32.lib version.lib",
     "$cl test\skiplogos_test.cpp /Fe:build\skiplogos_test.exe /link user32.lib version.lib",
     "$cl test\lefthand_test.cpp /Fe:build\lefthand_test.exe /link user32.lib version.lib",

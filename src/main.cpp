@@ -32,6 +32,7 @@
 #include "memoryfix.h"
 #include "mouselook.h"
 #include "stuckbuttons.h"
+#include "stuckkeys.h"
 #include "unlearned.h"
 #include "skiplogos.h"
 #include "lefthand.h"
@@ -48,7 +49,7 @@
 #include "plantregrowth.h"
 #include "powercooldowns.h"
 
-#define SKYRIMQOL_VERSION "0.28"
+#define SKYRIMQOL_VERSION "0.31"
 
 namespace {
 
@@ -86,6 +87,7 @@ HRESULT WINAPI HookCreate(IDXGIAdapter* adapter, D3D_DRIVER_TYPE type, HMODULE s
         if (Enabled(L"MemoryFix", memoryfix::Log)) memoryfix::Start(base);
         if (Enabled(L"MouseLookFix", mouselook::Log)) mouselook::Start(base);
         if (Enabled(L"StuckMouseFix", stuckbuttons::Log)) stuckbuttons::Start(base);
+        if (Enabled(L"StuckKeyFix", stuckkeys::Log)) stuckkeys::Start(base);
         if (Enabled(L"UnlearnedMarker", unlearned::Log)) unlearned::Start(base);
         if (Enabled(L"SkipLogos", skiplogos::Log, 0)) skiplogos::Start(base);
         if (Enabled(L"LeftHandKey", lefthand::Log)) lefthand::Start(base);

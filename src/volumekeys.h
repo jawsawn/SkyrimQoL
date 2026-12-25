@@ -7,6 +7,9 @@
 // The game's window would now also be sent every other key, which it is not used to: Alt with a letter or Space
 // (sprinting and jumping) would make Windows beep or look for a menu. Those messages are dropped, so the window
 // gets no keys, as before. Windows handles the volume keys itself and does not need the window for that.
+//
+// Windows now sees Caps Lock as well, which switches between walking and running in the game. So that it does not stay
+// on in other programs, it is put back to how it was when you leave the game.
 
 #pragma once
 #include "find.h"
@@ -20,11 +23,44 @@ constexpr uint8_t kAlone = 0x15, kShared = 0x16;
 
 WNDPROC g_window = nullptr;
 
+constexpr UINT_PTR kCapsTimer = 0x51AC;
+bool g_capsBefore = false;  // whether Caps Lock was on when the game came to the front
+bool g_capsWrong = false;   // it has to be put back
+
+bool CapsLock() { return (GetKeyState(VK_CAPITAL) & 1) != 0; }
+
+void PutCapsBack() {
+    g_capsWrong = false;
+    INPUT press[2]{};
+    for (INPUT& i : press) { i.type = INPUT_KEYBOARD; i.ki.wVk = VK_CAPITAL; i.ki.wScan = 0x3A; }
+    press[1].ki.dwFlags = KEYEVENTF_KEYUP;
+    SendInput(2, press, sizeof(INPUT));
+}
+
+void CALLBACK WhenKeysAreUp(HWND window, UINT, UINT_PTR timer, DWORD) {  // not in the middle of Alt+Tab
+    for (int key : { VK_MENU, VK_CONTROL, VK_SHIFT, VK_LWIN, VK_RWIN, VK_CAPITAL }) if (GetAsyncKeyState(key) & 0x8000) return;
+    KillTimer(window, timer);
+    if (g_capsWrong && GetForegroundWindow() != window) PutCapsBack();
+}
+
+void OnActivate(HWND window, bool active) {
+    if (active) {
+        KillTimer(window, kCapsTimer);
+        if (!g_capsWrong) g_capsBefore = CapsLock();
+        g_capsWrong = false;
+    } else if (CapsLock() != g_capsBefore) {
+        g_capsWrong = true;
+        SetTimer(window, kCapsTimer, 50, &WhenKeysAreUp);
+    }
+}
+
 LRESULT CALLBACK HookWindow(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
     if (message >= WM_KEYFIRST && message <= WM_KEYLAST) {
         const bool media = message <= WM_KEYUP && wParam >= VK_VOLUME_MUTE && wParam <= VK_MEDIA_PLAY_PAUSE;
         return media ? DefWindowProcA(window, message, wParam, lParam) : 0;
     }
+    if (message == WM_ACTIVATE) OnActivate(window, LOWORD(wParam) != WA_INACTIVE);
+    if (message == WM_DESTROY && g_capsWrong) PutCapsBack();  // the game was closed
     return CallWindowProcA(g_window, window, message, wParam, lParam);
 }
 
@@ -35,6 +71,7 @@ uint8_t* FindGame(uint8_t* base) {  // where the keyboard is set up: mov r8d, 15
 
 bool Install(uint8_t* flags, HWND window) {
     if (*flags != kAlone || !IsWindow(window)) return false;
+    g_capsBefore = CapsLock();
     g_window = reinterpret_cast<WNDPROC>(GetWindowLongPtrA(window, GWLP_WNDPROC));
     if (!g_window || !SetWindowLongPtrA(window, GWLP_WNDPROC, reinterpret_cast<LONG_PTR>(&HookWindow))) return false;
     DWORD old;

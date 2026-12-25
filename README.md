@@ -1,6 +1,6 @@
 # SkyrimQoL
 
-33 small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and you can turn off anything you don't want.
+34 small improvements for Skyrim Special/Anniversary Edition in a single DLL. No SKSE, no plugins, and you can turn off anything you don't want.
 
 ### Essentials
 
@@ -49,6 +49,7 @@ Straight up patches.
 | **MemoryFix** | Fixes a memory leak that fills up VRAM over time |
 | **MouseFix** | Fixes clicks picking the wrong line in dialogue and item lists |
 | **StuckMouseFix** | Fixes clicks not registering after another menu opens |
+| **StuckKeyFix** | Fixes Tab, Alt and other keys getting stuck after alt-tabbing or using an overlay |
 | **MouseLookFix** | Fixes slow up/down camera in third person at high FPS |
 | **RedNameFix** | Fixes item names showing red when taking them isn't stealing |
 | **EffectTimerFix** | Fixes perks, standing stones and other lasting effects breaking after 73+ hours of playtime |
@@ -98,7 +99,7 @@ Edit `SkyrimQoL.ini` and restart the game. `1` turns a feature on and `0` turns 
 ## Good to know
 
 - **FPS:** Turns itself off if SSE Display Tweaks is installed. If you use anything else that changes the frame rate limit, turn it off yourself.
-- **VolumeKeys:** The Windows key still doesn't work in game, same as before.
+- **VolumeKeys:** The Windows key still doesn't work in game, same as before. Caps Lock goes back to how it was when you leave the game, so it doesn't stay on in other programs.
 - **FasterIntro:** Nothing is skipped, everything just plays faster, so voices sound high-pitched. Music and cart sounds stay normal. Character creation runs at normal speed, and so does everything after the dragon attacks. Saves made during the intro speed up too. The speed depends on your FPS: 2x needs 60 FPS and 4x needs 120. With less FPS it goes as fast as it safely can. Above `400` is experimental: the FPS limit goes up while it's fast, and at 120 FPS or less the game moves in big jumps and physics can break. If something goes wrong, use `400` or less. Not tested with mods that change the start of the game.
 - **FastWait:** Hours still pass one by one, only the pause between them is shorter.
 - **ContainerMarker:** Marked containers are safe from the game's normal reset. Quests and other mods can still empty or remove them. Containers created while playing never get a symbol.
@@ -121,6 +122,7 @@ Edit `SkyrimQoL.ini` and restart the game. `1` turns a feature on and `0` turns 
 - **VampireDrainFix:** Most of the drain's damage gets turned off for everyone while Serana follows you, which leaves 25 of 175 damage at level 41 and up. Now it's only turned off for your followers, so it can't hurt them, even when Serana isn't there. Vampiric Drain in normal form and all other spells never had this bug.
 - **MemoryFix:** This bug is only in game versions 1.7.99 and 1.7.104. On other versions the log says `DISABLED`.
 - **MouseFix:** Only works when the cursor is on a line. If you click next to the list, the highlighted line still gets picked, like in the original game. Does nothing on a controller.
+- **StuckKeyFix:** Without it, the game can think you're still holding Alt after you switch windows, and it ignores Tab until you press Alt again. After switching windows you always run again, even if Caps Lock had you walking. The log says which keys it had to release.
 - **MouseLookFix:** Affects third person, horses and dragons, not first person. Up/down will feel a lot faster than you're used to, about 3x at 120 FPS.
 - **RedNameFix:** When someone likes you, you can take things from their containers, but the game still shows anything above a small price in red. This fixes the color there. Names stay red in containers that say Steal from, while pickpocketing, and for items that belong to someone else. It only changes the color, never what counts as stealing, and only in the container window.
 - **EffectTimerFix:** Lasting effects check their conditions every second, like if you're still wearing 4 pieces of an armor set. The game stops checking when an effect is about 73 hours old at 120 FPS, or 146 at 60. Saves that already have this bug get fixed too.
@@ -139,7 +141,7 @@ The code is found by pattern, not by fixed addresses. If a feature doesn't find 
 <summary>What each feature changes</summary>
 
 - **FPS** turns off the game's own limiter, limits the frame rate itself and matches the physics step to the real length of each frame.
-- **VolumeKeys** makes the game share the keyboard with Windows instead of locking it. Key messages the game normally wouldn't get are dropped.
+- **VolumeKeys** makes the game share the keyboard with Windows instead of locking it. Key messages the game normally wouldn't get are dropped. If Caps Lock changed while you played, it's pressed once more after you switch away.
 - **SkipLogos** clears the setting with the video's name in memory, so the game skips the video itself.
 - **FasterIntro** makes every tick of the game clock longer between the cart ride and the dragon attack. Walking, scenes and scripts all use that clock, so they stay in sync. Voices and titles have their own clocks and get the same speed. The game limits sounds to 2x, and that only gets raised if you go above it. Above 4x, physics can also take more steps per frame.
 - **FastWait** shortens the one second pause before each hour.
@@ -165,6 +167,7 @@ The code is found by pattern, not by fixed addresses. If a feature doesn't find 
 - **MemoryFix** skips a second release. When a texture is no longer used, the game releases each part twice. If the graphics card is still using it, that breaks Direct3D's counter and the texture stays in memory until you close the game.
 - **MouseFix** checks what's under the cursor right before a click counts and moves the highlight there. The original picks the highlighted line, which can be a different one.
 - **StuckMouseFix** tells the menu that saw a mouse button go down when it's released, even if another menu gets that event. It's reported as outside the window, so it never counts as a click.
+- **StuckKeyFix** compares the game's table of held keys with the real keyboard before each read. Keys that aren't down anymore are released the way the game does it. After a window switch it also sets walking/running back to the game's default, because the game only flips that setting and it could end up the wrong way round.
 - **MouseLookFix** replaces the frame length with a fixed number in three places. The game multiplies both mouse directions by it, but only divides left/right by it first.
 - **RedNameFix** says "you" when a container list asks who owns an item with no owner, but only in windows where nothing counts as stolen. The game decides that once for the whole container, but checks the price of each item for the color.
 - **EffectTimerFix** replaces the code that notices a new second from the effect's age. That age is a 32-bit number, and at some point a single frame is too short to change it. Effects older than 4.5 hours get their own counter.
@@ -193,7 +196,7 @@ Tests:
 # Also: sprintjump_test, containermarker_test, storeall_test, storeallhint_test, horsewhistle_test,
 # underwatercombat_test, bookmarker_test, mousefix_test, forgeupgrade_test, volumekeys_test,
 # calmhorse_test, horsecantdie_test, fasterintro_test, chopwood_test, tworings_test, fastwait_test,
-# memoryfix_test, mouselook_test, stuckbuttons_test, unlearned_test, skiplogos_test, lefthand_test,
+# memoryfix_test, mouselook_test, stuckbuttons_test, stuckkeys_test, unlearned_test, skiplogos_test, lefthand_test,
 # preview_test, werewolfrest_test, lootall_test, horsestorage_test, rednamefix_test,
 # cheapertraining_test, drainfix_test, effecttimer_test, speechstacks_test, plantregrowth_test, powercooldowns_test, settings_test, together_test
 .\build\fps_test.exe "<path to>\SkyrimSE.exe"

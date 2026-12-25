@@ -25,7 +25,7 @@ static Item g_gold("Gold", 1), g_sword("Iron Sword", 25, kWeapon), g_potion("Pot
     g_hiddenWeapon("Hidden Weapon", 900, kWeapon), g_hiddenArrow("Hidden Arrow", 900, kAmmo), g_wallTorch("Wall Torch", 900, kLight), g_hidden("Hidden Thing", 900),
     g_odd("Salt & <Pepper>", 3);
 
-struct Special { uint8_t display[0x40] = {}; bool named = false; float health = 0; };  // what is special about one item
+struct Special { uint8_t display[0x40] = {}; bool named = false; float health = 0; bool random = false; };  // what is special about one item
 static int g_created;
 
 struct Thing {  // a container or a person in the world
@@ -85,6 +85,7 @@ static void* FindSpecial(void* list, uint32_t type) { auto* s = static_cast<Spec
 static bool HasSpecial(void* list, uint32_t type) { return type == 0x25 && static_cast<Special*>(list)->health != 0; }
 static float Health(void* list) { const float h = static_cast<Special*>(list)->health; return h ? h : 1.0f; }
 static void AddSpecial(void*, void*) { ++g_created; }
+static bool IsRandom(void* list) { return static_cast<Special*>(list)->random; }
 static void NoRef(void*, void** out) { *out = nullptr; }
 static void* NoRider(void*, void** out) { *out = nullptr; return out; }
 static bool Yes1() { return true; }
@@ -125,7 +126,7 @@ int wmain(int argc, wchar_t** argv) {
     const auto at = [](auto* f) { return static_cast<uint32_t>(reinterpret_cast<uint8_t*>(f) - g_base); };
     Check(at(call) == 0x757BDE && at(g_game.inventory) == 0x22B2C0 && at(g_game.contents) == 0x2E8660 && at(g_game.nameLength) == 0x1E8420 &&
         at(g_game.name) == 0x229670 && at(g_game.customName) == 0x162E90 && at(g_game.value) == 0x2289C0 && at(g_game.ownLock) == 0x301580 &&
-        at(g_game.otherLock) == 0x301360 && at(g_game.setText) == 0x10D710, "every function is the right one");
+        at(g_game.otherLock) == 0x301360 && at(g_game.setText) == 0x10D710 && at(g_game.isRandomLoot) == 0x164840, "every function is the right one");
     Check(FindFunctionTable(g_base, ".?AVTESObjectCONT@@")[kGetText] == g_base + 0x281ED0 && FindFunctionTable(g_base, ".?AVTESNPC@@")[kGetText] == g_base + 0x3C1000,
         "containers and people have their own text");
 
@@ -167,7 +168,7 @@ int wmain(int argc, wchar_t** argv) {
     Stub(0x2410C0, &HasSpecial);
     Stub(0x1648C0, &Health);
     Stub(0x17E0E0, &AddSpecial);
-    Stub(0x164840, &Zero);
+    Stub(0x164840, &IsRandom);
     Stub(0x69C120, &Zero);
     Stub(0x2676C0, &NoRider);
     Stub(0x1665F0, &Zero);
@@ -208,6 +209,24 @@ int wmain(int argc, wchar_t** argv) {
     Expect(undecided, "Search|Chest", "not decided yet: no list, and nothing is decided by looking");
     Thing decided("Chest", false, { { 1, &g_random }, { 1, &g_sword } }, { { &g_ruby, nullptr, 1 }, { &g_gold, nullptr, 40 } });
     Expect(decided, "Search|Chest|Ruby|Gold (40)|Iron Sword", "decided when the place loaded: what is in it");
+
+    // Draugr chests and some others: 20 gold in the game's data, and random gold. `counts` asks the game itself.
+    const auto counts = [](Thing& t) { return Real<int(void*, bool, bool)>(0x2E8520)(t.ref, false, false); };
+    Special fromList;
+    fromList.random = true;
+    Extras random{ reinterpret_cast<Extra*>(&fromList), nullptr };
+    const std::vector<Given> draugr{ { 20, &g_gold }, { 1, &g_random } };
+    Thing full("Chest", false, draugr, { { &g_gold, &random, 35 }, { &g_ruby, &random, 1 } });
+    Expect(full, "Search|Chest|Ruby|Gold (35)", "random gold replaces the fixed 20");
+    Check(counts(full) == 2, "the game counts two kinds");
+    Thing looted("Chest", false, draugr, { { &g_gold, &random, 0 } });
+    Expect(looted, "Search|Chest|(Empty)", "after taking everything: (Empty) without 20 gold below it");
+    Check(counts(looted) == 0, "the game counts nothing");
+    Thing none("Chest", false, draugr, { { &g_ruby, &random, 1 } });
+    Expect(none, "Search|Chest|Ruby|Gold (20)", "no random gold this time: the fixed 20 are really there");
+    Check(counts(none) == 2, "the game counts them too");
+    Thing fixedTaken("Chest", false, draugr, { { &g_gold, nullptr, -20 } });
+    Expect(fixedTaken, "Search|Chest|(Empty)", "and gone after taking them");
 
     puts("Hidden things");
     g_hiddenWeapon.bytes[0x19E] = 0x80;

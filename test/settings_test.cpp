@@ -78,7 +78,7 @@ int main() {
         ++switches;
         if (!shipped.count(name) || shipped[name] != (name == "SkipLogos" ? "0" : "1")) { known = false; printf("        %s\n", name.c_str()); }
     }
-    Check(known && switches == 33, "all 33 switches are there, on except SkipLogos");
+    Check(known && switches == 34, "all 34 switches are there, on except SkipLogos");
     Check(shipped.size() == switches + std::size(kNumbers) + std::size(kWords), "and nothing that is not used");
 
     const auto numbers = [&](int add) { for (const Number& n : kNumbers) if (SettingInt(n.feature, n.key, -5) != n.standard + add) return false; return true; };

@@ -28,6 +28,7 @@ struct Game {
     int(__fastcall* nameLength)(void* item);
     const char*(__fastcall* name)(Stack* stack);
     void*(__fastcall* customName)(Extra* extra);   // null if it has none
+    bool(__fastcall* isRandomLoot)(Extra* extra);  // it came from a random list
     int32_t(__fastcall* value)(Stack* stack);
     uint8_t*(__fastcall* ownLock)(void* ref);
     Lock*(__fastcall* otherLock)(void* ref);       // such as the one of a door's other side
@@ -97,6 +98,9 @@ bool Look(void* ref, std::vector<Line>& lines, int& kinds) {
         }
         size_t k = 0;
         while (k < stacks.size() && stacks[k].item != given->item) ++k;
+        // Random loot of the same kind replaces the fixed amount, as in the container window and for "(Empty)": some
+        // chests have 20 gold in the game's data besides random gold, and then nobody gets those 20.
+        if (k < stacks.size() && stacks[k].extras && stacks[k].extras->extra && g_game.isRandomLoot(stacks[k].extras->extra)) continue;
         if (k == stacks.size()) stacks.push_back({ given->item, nullptr, 0 });
         stacks[k].count += abs(given->count);
     }
@@ -164,11 +168,13 @@ const char* FindGame(uint8_t* base, uint8_t*& call) {
     if (!InsideImage(base, all) || !Pattern("48 8B 49 08 48 85 C9 0F 84 ?? ?? ?? ?? E8 ?? ?? ?? ??").Matches(all + 0x36) ||
         !Pattern("48 8B 4B 08 E8 ?? ?? ?? ?? 85 C0 0F 84 ?? ?? ?? ?? 48 8B 4B 08 0F B6 51 1A 83 EA 1F 74 4F 83 EA 0A 74 30 83 EA 01 74 12 "
             "48 8B 01 FF 90 C8 00 00 00 84 C0 75 48 E9 ?? ?? ?? ?? 0F B6 81 18 01 00 00 D0 E8 F6 D0 A8 01 48 8B C6 48 0F 45 C3 48 8B D8 EB 2A "
-            "0F B6 81 9E 01 00 00 C0 E8 07 F6 D0 A8 01 48 8B C6 48 0F 45 C3 48 8B D8 EB 10 8B 81 EC 00 00 00 D1 E8 A8 01 0F 84").Matches(all + 0xD0))
+            "0F B6 81 9E 01 00 00 C0 E8 07 F6 D0 A8 01 48 8B C6 48 0F 45 C3 48 8B D8 EB 10 8B 81 EC 00 00 00 D1 E8 A8 01 0F 84").Matches(all + 0xD0) ||
+        !Pattern("48 8B 46 08 48 85 C0 74 11 48 8B 08 48 85 C9 74 09 E8 ?? ?? ?? ?? 84 C0 75 3D").Matches(all + 0x2EE))
         return "which items are shown";
     g_game.inventory = reinterpret_cast<decltype(g_game.inventory)>(Rip(count + 0x5C));
     g_game.contents = reinterpret_cast<decltype(g_game.contents)>(Rip(all + 0x44));
     g_game.nameLength = reinterpret_cast<decltype(g_game.nameLength)>(Rip(all + 0xD5));
+    g_game.isRandomLoot = reinterpret_cast<decltype(g_game.isRandomLoot)>(Rip(all + 0x300));
     if (!InsideImage(base, reinterpret_cast<uint8_t*>(g_game.inventory)) || !InsideImage(base, reinterpret_cast<uint8_t*>(g_game.contents)) ||
         !Pattern("48 8B 41 40 48 85 C0 74 1A 0F B6 48 1A 80 F9 1C 74 0C 80 F9 2B 75 0C 48 05 88 00 00 00 C3 48 83 C0 30 C3").Matches(reinterpret_cast<uint8_t*>(g_game.contents)) ||
         !Pattern("48 85 C9 74 0A 48 83 C1 70 0F 85 ?? ?? ?? ?? 33 C0 C3").Matches(reinterpret_cast<uint8_t*>(g_game.inventory))) return "the list of items";
